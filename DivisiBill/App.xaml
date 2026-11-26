@@ -35,10 +35,6 @@
             <toolkit:VariableMultiValueConverter x:Key="Or" ConditionType="Any"/>
             <!--<viewModels:MealViewModel x:Key="MealViewModel"/>  is defined in code  -->
 
-            <Color x:Key="PrimaryColor">#512bdf</Color>
-            <Color x:Key="SecondaryColor">White</Color>
-            <Color x:Key="TitlebarColor">#2196f3</Color>
-            <Color x:Key="DarkText">#141414</Color>
             <Color x:Key="TransparentGreen">#14008000</Color>
             <Color x:Key="TransparentRed">#14FF0000</Color>
             <Color x:Key="LightRed">#F9C</Color>
@@ -69,7 +65,7 @@
 
             <FontImageSource x:Key="ListGlyphCurrentMeal"       Color="{AppThemeBinding Light={StaticResource ImageGlyphDark}, Dark={StaticResource ImageGlyphLight}}"  Glyph="&#xF1A7D;" FontFamily="mdicons"/> <!--text-box-edit-outline-->
 
-            <!--The following icons are used in ToolbarItem objects in various pages, always against a background of TitleBarColor.-->
+            <!--The following icons are used in ToolbarItem objects in various pages, always against a background of Shell.BackgroundColor.-->
             <FontImageSource x:Key="GlyphAdd"                   Color="White" Glyph="&#xF0419;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--plus-circle-outline-->
             <FontImageSource x:Key="GlyphBack"                  Color="White" Glyph="&#xF004D;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--arrow-left-->
             <FontImageSource x:Key="GlyphCamera"                Color="White" Glyph="&#xF0D5D;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--camera-outline-->
