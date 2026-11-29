@@ -2,7 +2,7 @@
 <ContentView 
     HorizontalOptions="Center"
     VerticalOptions="Start"
-    x:Name="scrollButton"
+    x:Name="This"
     x:DataType="ScrollButton"
     x:Class="DivisiBill.Controls.ScrollButton">
     <ContentView.Resources>
@@ -35,18 +35,19 @@
             </RadialGradientBrush>
         </Border.Background>
         <Label x:Name="label"
-               Text="{Binding Down, Converter={StaticResource ScrollDownIconConverter}, Source={x:Reference scrollButton}}"
+               Text="{Binding Down, Converter={StaticResource ScrollDownIconConverter}, Source={x:Reference This}}"
                FontFamily="mdicons"
                HorizontalOptions="Center"
                VerticalOptions="Center"
                FontSize="70"
                TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"/>
-        <Border.Behaviors>
-            <toolkit:TouchBehavior
-                Command="{Binding PressCommand, Source={x:Reference scrollButton}}"
-                CommandParameter="{Binding Down, Converter={StaticResource UpDownTextConverter}, Source={x:Reference scrollButton}}"
-                LongPressCommand="{Binding LongPressCommand, Source={x:Reference scrollButton}}"
-                LongPressCommandParameter="{Binding Down, Converter={StaticResource StartEndTextConverter}, Source={x:Reference scrollButton}}"/>
-        </Border.Behaviors>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer
+                Command="{Binding PressCommand, Source={x:Reference This}}"
+                CommandParameter="{Binding Down, Converter={StaticResource UpDownTextConverter}, Source={x:Reference This}}" />
+            <LongPressGestureRecognizer
+                Command="{Binding LongPressCommand, Source={x:Reference This}}"
+                CommandParameter="{Binding Down, Converter={StaticResource StartEndTextConverter}, Source={x:Reference This}}" />
+        </Border.GestureRecognizers>
     </Border>
 </ContentView>
