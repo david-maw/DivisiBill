@@ -392,12 +392,12 @@ gh secret set KEYSTORE_PASSWORD_ALIAS -b "key password (usually the same)";
 The final secrets are typically set from a file because they are long and/or contain characters the
 command line parser handles poorly. That's easiest at a command prompt rather than in PowerShell:
 ```
-gh secret set SERVICE_ACCOUNT_JSON < service_account_file.json;
+gh secret set SERVICE_ACCOUNT_JSON < service_account.json;
 gh secret set KEYSTORE_B64 < keystorele.b64;
 ```
 or, in PowerShell:
 ```
-gh Get-Content service_account_file.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
+gh Get-Content service_account.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
 gh Get-Content keystore.b64 -Raw | gh secret set KEYSTORE_B64
 ```
 
