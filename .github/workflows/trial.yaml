@@ -13,7 +13,7 @@ jobs:
       - name: Show non-secret service account fields
         shell: pwsh
         env:
-          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.TEST_SERVICE_ACCOUNT_JSON }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -60,7 +60,7 @@ jobs:
         id: auth
         uses: google-github-actions/auth@v3
         with:
-          credentials_json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          credentials_json: ${{ secrets.TEST_SERVICE_ACCOUNT_JSON }}
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
 

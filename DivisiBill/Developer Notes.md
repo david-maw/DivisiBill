@@ -397,8 +397,8 @@ gh secret set KEYSTORE_B64 < keystorele.b64;
 ```
 or, in PowerShell:
 ```
-gh Get-Content service_account.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
-gh Get-Content keystore.b64 -Raw | gh secret set KEYSTORE_B64
+Get-Content service_account.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
+Get-Content keystore.b64 -Raw | gh secret set KEYSTORE_B64
 ```
 
 ## Using the DivisiBill Web Service
