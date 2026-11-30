@@ -7,6 +7,7 @@ on:
 
 jobs:
   inspect:
+    if: false
     runs-on: windows-latest
 
     steps:
