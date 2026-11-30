@@ -1,5 +1,4 @@
 name: Test Service Account
-
 on:
   push:
     branches: [ "trial" ]
