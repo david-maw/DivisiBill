@@ -1,0 +1,53 @@
+name: Inspect service account metadata
+
+on:
+  push:
+    branches: [ "trial" ]
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+
+    steps:
+      - name: Show non-secret service account fields
+        shell: pwsh
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ([string]::IsNullOrWhiteSpace($env:SERVICE_ACCOUNT_JSON)) {
+              throw 'SERVICE_ACCOUNT_JSON is empty.'
+          }
+
+          try {
+              $serviceAccount = $env:SERVICE_ACCOUNT_JSON | ConvertFrom-Json
+          }
+          catch {
+              throw "SERVICE_ACCOUNT_JSON is not valid JSON: $($_.Exception.Message)"
+          }
+
+          $fields = @(
+              'type'
+              'project_id'
+              'client_id'
+              'client_email'
+              'auth_uri'
+              'token_uri'
+              'auth_provider_x509_cert_url'
+              'client_x509_cert_url'
+              'universe_domain'
+          )
+
+          Write-Host 'Service account metadata:'
+
+          foreach ($field in $fields) {
+              $value = $serviceAccount.$field
+
+              if ($null -ne $value) {
+                  Write-Host "$field`: $value"
+              }
+          }
+
+          Write-Host 'Secret fields were intentionally omitted.'
