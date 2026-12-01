@@ -392,13 +392,13 @@ gh secret set KEYSTORE_PASSWORD_ALIAS -b "key password (usually the same)";
 The final secrets are typically set from a file because they are long and/or contain characters the
 command line parser handles poorly. That's easiest at a command prompt rather than in PowerShell:
 ```
-gh secret set SERVICE_ACCOUNT_JSON < service_account_file.json;
+gh secret set SERVICE_ACCOUNT_JSON < service_account.json;
 gh secret set KEYSTORE_B64 < keystorele.b64;
 ```
 or, in PowerShell:
 ```
-gh Get-Content service_account_file.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
-gh Get-Content keystore.b64 -Raw | gh secret set KEYSTORE_B64
+Get-Content service_account.json -Raw | gh secret set SERVICE_ACCOUNT_JSON
+Get-Content keystore.b64 -Raw | gh secret set KEYSTORE_B64
 ```
 
 ## Using the DivisiBill Web Service
@@ -415,7 +415,7 @@ available to testers via the store). This is not the same problem that the licen
 probably should) use different Google credentials.
 
 After a successful automated build, the Google service account is retrieved from an environment variable and used to deploy
-the app to the play store "alpha" stream. This starts with putting the service account into a secret so the 'Deploy' build
+the app to the play store. This starts with putting the service account into a secret so the 'Deploy' build
 action can use it. The secret used is
 
 > SERVICE_ACCOUNT_JSON
@@ -457,9 +457,6 @@ namespace DivisiBill.Generated
     }
 }
 ```
-
-Annoyingly when you change VS build from Android to Windows (and maybe other times) these files sometimes get generated with `CDATA`
-tags actually in the file, which is irritating and a [bug](https://developercommunity.visualstudio.com/t/Project-Generated-Files-Sometimes-Contai/10604117?port=1025&fsid=289c13cb-3f26-49b3-ad9f-3ce964430f13&q=CDATA&ref=native&refTime=1729901351487&refUserId=87be68b7-e95b-4f21-a5ac-92dc4c3f90a9) Microsoft took a while to fix - it was finally fixed in February 2025 and released later in the year. To work around this just repeat the build. 
 
 On the developer machine, the secrets are stored in environment variables that mostly begin with DIVISIBILL_.
 CI/CD creates environment variables on the fly using secrets stored in the CI/CD system. Some example secrets and their corresponding environment variable (the full list is above):

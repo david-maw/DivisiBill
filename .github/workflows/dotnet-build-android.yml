@@ -6,6 +6,93 @@ on:
     
 jobs:
 
+  inspect:
+    if: true
+    runs-on: windows-latest
+
+    steps:
+      - name: Show non-secret service account fields
+        shell: pwsh
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ([string]::IsNullOrWhiteSpace($env:SERVICE_ACCOUNT_JSON)) {
+              throw 'SERVICE_ACCOUNT_JSON is empty.'
+          }
+
+          try {
+              $serviceAccount = $env:SERVICE_ACCOUNT_JSON | ConvertFrom-Json
+          }
+          catch {
+              throw "SERVICE_ACCOUNT_JSON is not valid JSON: $($_.Exception.Message)"
+          }
+
+          $fields = @(
+              'type'
+              'project_id'
+              'client_id'
+              'client_email'
+              'auth_uri'
+              'token_uri'
+              'auth_provider_x509_cert_url'
+              'client_x509_cert_url'
+              'universe_domain'
+          )
+
+          Write-Host 'Service account metadata:'
+
+          foreach ($field in $fields) {
+              $value = $serviceAccount.$field
+
+              if ($null -ne $value) {
+                  Write-Host "$field`: $value"
+              }
+          }
+
+          Write-Host 'Secret fields were intentionally omitted.'
+
+  play-store-permission-check:
+
+    runs-on: windows-latest
+
+    steps:
+      - name: Try Authentication With Google Play
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Check Google Play publishing permissions
+        shell: pwsh
+        env:
+          GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PACKAGE_NAME: com.autoplus.divisibill
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $baseUri = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$env:PACKAGE_NAME"
+          $headers = @{
+              Authorization = "Bearer $env:GOOGLE_PLAY_ACCESS_TOKEN"
+          }
+
+          try {
+              $edit = Invoke-RestMethod -Method Post -Uri "$baseUri/edits" -Headers $headers -ContentType 'application/json' -Body '{}'
+              Write-Host "Google Play permission check succeeded for $env:PACKAGE_NAME."
+          }
+          catch {
+              $message = $_.Exception.Message
+              throw "Google Play permission check failed for $env:PACKAGE_NAME. Verify that the service account has publishing access and that the app is registered in Play Console. $message"
+          }
+          finally {
+              if ($null -ne $edit -and -not [string]::IsNullOrWhiteSpace($edit.id)) {
+                  Invoke-RestMethod -Method Delete -Uri "$baseUri/edits/$($edit.id)" -Headers $headers |
+                      Out-Null
+              }
+          }
+
   build:
 
     strategy:
