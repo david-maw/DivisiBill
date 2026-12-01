@@ -52,7 +52,7 @@ This tells you whether "Show Bills" or "Show Venues" are currently selected, cha
 
 ## Selected
 
-This column is only visible if the selection mode has been used to choose multiple selection. It indicates whether a given item has been selected.
+This column is only visible if the selection mode has been used to choose multiple selection. It indicates whether a given item has been selected. Tap it to change the selection of a single bill or all bills for a venue.
 
 ## Current (<u>&#xF1A7D;</u>)
 
