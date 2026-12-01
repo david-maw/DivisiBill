@@ -512,10 +512,15 @@ internal static class Billing
                 : parsedResult == -408 ? "no internet"
                 : parsedResult;
         }
-        if (result is string s)
-            Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, purchase failed: \"{s}\", unusable scans left = {ScansLeft}");
-        else if (result is int intResult)
-            Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, OCR scans purchased = {intResult}, scans left = {ScansLeft}");
+        switch (result)
+        {
+            case string s:
+                Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, purchase failed: \"{s}\", unusable scans left = {ScansLeft}");
+                break;
+            case int intResult:
+                Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, OCR scans purchased = {intResult}, scans left = {ScansLeft}");
+                break;
+        }
         return result;
     }
     /// <summary>

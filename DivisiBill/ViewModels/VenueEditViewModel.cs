@@ -163,18 +163,17 @@ internal partial class VenueEditViewModel : ObservableObjectPlus, IQueryAttribut
             return;
 
         var result = await FindRestaurantsAsync(Location);
-        if (result is IEnumerable<PlaceResult> placesResult)
+        switch (result)
         {
-            Possibles = [.. placesResult];
-            PossiblesEmptyViewText = "No nearby venues found";
+            case IEnumerable<PlaceResult> placesResult:
+                Possibles = [.. placesResult];
+                PossiblesEmptyViewText = "No nearby venues found";
+                break;
+            case string errorMessage:
+                Possibles = [];
+                PossiblesEmptyViewText = !string.IsNullOrWhiteSpace(errorMessage) ? errorMessage : "Unknown error";
+                break;
         }
-        else if (result is string errorMessage)
-        {
-            Possibles = [];
-            PossiblesEmptyViewText = !string.IsNullOrWhiteSpace(errorMessage) ? errorMessage : "Unknown error";
-        }
-
-        PossiblesShowing = true;
     }
 
     [RelayCommand]
