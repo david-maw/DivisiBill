@@ -71,6 +71,7 @@ public partial class SplashPage : ContentPage
     {
         PauseAllowed = true;
         await StatusMsgAsync("Commencing initialization");
+        #region Start Location Evaluation
         // Start location evaluation in parallel since it can take several seconds.
         Task InitializeLocationTask = Task.CompletedTask;
         App.UseLocation = await HasLocationPermissionAsync();
@@ -81,7 +82,10 @@ public partial class SplashPage : ContentPage
         }
         else
             await StatusMsgAsync("Location permission denied, location will not be used");
+        #endregion
+        DebugMsg("BaseFolderPath = " + App.BaseFolderPath);
         Meal.InitializeFolders();
+        #region Crash Reporting
         if (App.SentryAllowed && App.Settings.SendCrashAsk)
         {
             IPopupResult<QuestionResponse> d = await Shell.Current.ShowPopupAsync<QuestionResponse>(
@@ -91,15 +95,18 @@ public partial class SplashPage : ContentPage
             App.Settings.SendCrashYes = d.Result?.Yes ?? false;
             App.Settings.SendCrashAsk = d.Result?.Ask ?? false;
         }
+        #endregion
         App.EvaluateCloudAccessible(); // Set initial values
         App.HandleActivityChanges();
+        #region Licensing Check
         // Licensing needs Internet access but should work even if backup would require WiFi 
         if ((Connectivity.NetworkAccess == NetworkAccess.Internet || Utilities.IsWinUI) && App.WsUriDefined)
         {
             await StatusMsgAsync("Checking for Subscriptions and Licenses");
             bool licenseCheckWorked = await App.CheckLicenses();
             if (licenseCheckWorked)
-                await StatusMsgAsync($"Pro License {(Billing.ProPurchase is not null ? "Found" : "Not Found")}, OCR license {(Billing.OcrPurchase is not null ? "Found" : "Not Found")}");
+                await StatusMsgAsync($"Pro License {(Billing.ProPurchase is null ? "Not Found" : Billing.ProPurchase.State == InAppBilling.PurchaseState.Purchased ? "Valid" : "Invalid")}" +
+                    $", OCR license {(Billing.OcrPurchase is null ? "Not Found" : Billing.OcrPurchase.State == InAppBilling.PurchaseState.Purchased ? "Valid" : "Invalid")}");
             else
                 await StatusMsgAsync("License check failed, cloud access may not work");
             if (!App.IsLimited)
@@ -109,7 +116,8 @@ public partial class SplashPage : ContentPage
             await StatusMsgAsync("Skipped Check for Licenses, web services not allowed");
         else
             await StatusMsgAsync("Skipped Check for Licenses, no Internet");
-        DebugMsg("BaseFolderPath = " + App.BaseFolderPath);
+        #endregion
+        #region Automated Remote Backup
         CryptManager.PasswordSalt = App.Settings.UserKey; // may be empty
         if (CryptManager.HasStoredPassword && !CryptManager.HasStoredRsa)
         {   // We have a stored password but can't access the corresponding RSA key pair, perhaps the secure storage has been corrupted
@@ -129,6 +137,8 @@ public partial class SplashPage : ContentPage
                 await StatusMsgAsync("Starting backup to remote faulted, continuing without automatic remote backup:" + ex.Message);
             }
         }
+        #endregion
+        #region Cloud Access
         if (App.Settings.IsCloudAccessAllowed)
         {
             App.HandleActivityChanges(false); // make sure IsCloudAccessAllowed is noticed
@@ -139,7 +149,9 @@ public partial class SplashPage : ContentPage
         }
         else
             await StatusMsgAsync("Cloud access is not allowed");
-        // At this point we have all the cloud access we are likely to get, so subsequent code can use remote services if they are available
+        // At this point we have all the cloud access we are likely to get, so subsequent code can use remote services if they are available 
+        #endregion
+        #region Initialize Lists
         await StatusMsgAsync("Awaiting person list Initialization");
         await Person.InitializeAsync();
         await StatusMsgAsync("Awaiting venue list Initialization");
@@ -147,6 +159,8 @@ public partial class SplashPage : ContentPage
         await StatusMsgAsync("Awaiting local bill list Initialization");
         await Meal.InitializeLocalMealList();
         await StatusMsgAsync($"Local bill list initialized, bill count = {Meal.LocalMealList.Count}");
+        #endregion
+        #region Countdown to startup
         await StatusMsgAsync(" ");
         // Give the interested user enough time to pause and read the messages
         for (int i = 3; i > 0; i--)
@@ -155,11 +169,15 @@ public partial class SplashPage : ContentPage
             await Task.Delay(1000);
         }
         await StatusMsgOverwriteAsync("Finishing Initialization...");
+        #endregion
+        #region Get Location and Pick a Default Meal
         // If we are using location, wait for discovery to complete so we can figure out the closest meal.
         // This can take several seconds, so we started it at the beginning of initialization.
         if (App.UseLocation)
             await InitializeLocationTask;
         await Meal.SelectDefaultMeal();
+        #endregion
+        #region Wrap Up Initialization
         PauseAllowed = false;
         PauseBeforeMessage = false;
         await StatusMsgAsync("Initialization complete");
@@ -168,11 +186,18 @@ public partial class SplashPage : ContentPage
         App.Settings.FirstUse = false;
         App.isTutorialMode = App.Settings.ShowTutorial; // This is set to true to make the home page be the tutorial, the user can change it as desired
         App.InitializationComplete.SetResult(true);
-        await StatusMsgAsync(string.Empty); // Clear it in case we reuse the page
+        await StatusMsgAsync(string.Empty); // Clear it in case we reuse the page 
+        #endregion
     }
 
     public ObservableCollection<string> StatusMsgList { get; } = ["Starting DivisiBill"];
 
+    /// <summary>
+    /// Updates the status message collection on the dispatcher thread.
+    /// </summary>
+    /// <param name="msg">The status message to display, or an empty value to clear the collection.</param>
+    /// <param name="lineCount">The number of collection entries associated with the status message (normally 1, 
+    /// use 0 to overwrite the last one).</param>
     private void OnStatusMsg(string msg, int lineCount) => Dispatcher.Dispatch(() =>
     {
         if (string.IsNullOrEmpty(msg))
