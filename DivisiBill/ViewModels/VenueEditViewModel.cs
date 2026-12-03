@@ -174,6 +174,7 @@ internal partial class VenueEditViewModel : ObservableObjectPlus, IQueryAttribut
                 PossiblesEmptyViewText = !string.IsNullOrWhiteSpace(errorMessage) ? errorMessage : "Unknown error";
                 break;
         }
+        PossiblesShowing = true;
     }
 
     [RelayCommand]
