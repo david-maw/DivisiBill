@@ -1,5 +1,13 @@
 # Version 6.4.4
 
+## Clarify startup status and license reporting
+
+The startup progress messages now distinguish missing, valid, and invalid purchase states, not just the presence or absence of a purchase.
+
+## Improve OCR Purchase Flow
+
+Additional purchased scans are now reflected in the settings page immediately after purchase rather than waiting for the next OCR operation.
+
 # Version 6.4.3
 
 ## Security Problem
