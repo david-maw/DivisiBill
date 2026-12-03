@@ -257,6 +257,8 @@ internal static class CallWs
         return false;
     }
 
+    internal union IntOrStringOrStatus(int, string, HttpStatusCode);
+
     /// <summary>
     /// Verify that an InAppBilling purchase really is what it pretends to be and that we previously purchased it.
     /// Currently only implemented for Android.
@@ -268,8 +270,8 @@ internal static class CallWs
     /// considered invalid.
     /// </remarks>
     /// <param name="purchase">The InAppBilling object to be tested</param>
-    /// <returns>The contents of the returned verification message or null if verification failed</returns>
-    internal static async Task<string?> VerifyPurchase(InAppBillingPurchase purchase)
+    /// <returns>The value of the ScansLeft field (0 for pro purchases, a scan count for OCR) or a verification failure message</returns>
+    internal static async Task<IntOrStringOrStatus> VerifyPurchase(InAppBillingPurchase purchase)
     {
         Utilities.DebugMsg($"In VerifyPurchase for {purchase.Id} ({purchase.ProductId})");
         if ((DeviceInfo.Platform == DevicePlatform.Android || (DeviceInfo.Platform == DevicePlatform.WinUI && Utilities.IsDebug)) && purchase.OriginalJson is not null && purchase.Signature is not null)
@@ -285,36 +287,49 @@ internal static class CallWs
                 Utilities.DebugMsg("In VerifyPurchase, awaiting VerifyAndroidPurchase");
                 // validate the purchase by calling a web service
                 HttpResponseMessage response = await CallUncertainWebServiceAsync((CancellationTokenSource cts) => client.PostAsync("VerifyAndroidPurchase", content, cts.Token));
+                string responseMessage = await response.Content.ReadAsStringAsync();
                 if (response.IsSuccessStatusCode && purchase.ProductId is not null)
                 {
-                    string s = await response.Content.ReadAsStringAsync();
-                    Utilities.RecordMsg("In VerifyPurchase, VerifyAndroidPurchase returned ok and \"" + s + "\"");
-                    // If this is a pro purchase, pass it to future web service calls for authorization
+                    Utilities.RecordMsg("In VerifyPurchase, VerifyAndroidPurchase returned ok and \"" + responseMessage + "\"");
+                    // If this is a pro purchase, record it so it is passed to future web service calls for authorization
                     if (purchase.ProductId.Equals(Billing.ProSubscriptionId) || purchase.ProductId.Equals(Billing.ProProductId))
                     {
-                        UpsertHttpClientHeader(PurchaseHeaderName, purchase.OriginalJson); // This will be the license used from now on
+                        UpsertHttpClientHeader(PurchaseHeaderName, purchase.OriginalJson); // This will be the purchase used from now on
                         UpsertHttpClientHeader(SignatureHeaderName, purchase.Signature);
                         response.StoreTokenHeader();
+                        return 0; // legitimate pro purchases
                     }
-                    return s;
+                    else if (int.TryParse(responseMessage, out int scansLeft))
+                    {
+                        Utilities.DebugMsg($"In VerifyPurchase, verify returned {scansLeft} scans left");
+                        return scansLeft;
+                    }
+                    else
+                        Utilities.RecordMsg("In VerifyPurchase, verify returned status ok but could not parse '" + responseMessage + "'");
+                    return responseMessage;
                 }
-                else if (response.StatusCode == HttpStatusCode.RequestTimeout)
+                else if (string.IsNullOrWhiteSpace(responseMessage))
                 {
-                    Utilities.RecordMsg("In VerifyPurchase, verify returned timeout, so remote services are unavailable");
-                    return "-408"; // for 408-RequestTimeout, we return a string instead of null to indicate that the failure was due to remote services being unavailable instead of the purchase not being valid 
+                    Utilities.RecordMsg("In VerifyPurchase, verify returned status \" + (int)response.StatusCode + \"-\" + response.StatusCode");
+                    return response.StatusCode;
                 }
                 else
+                {
                     Utilities.RecordMsg("In VerifyPurchase, verify returned status " + (int)response.StatusCode + "-" + response.StatusCode + " and '" + await response.Content.ReadAsStringAsync() + "'");
+                    return (int)response.StatusCode + "-" + response.StatusCode + " - " + responseMessage;
+                }
             }
             catch (Exception ex)
             {
                 Utilities.RecordMsg("Exception in VerifyPurchase for " + purchase.Id + ": " + ex.Message);
+                return "Exception in VerifyPurchase";
             }
         }
         else
+        {
             Utilities.DebugMsg("In VerifyPurchase, not Android");
-        Utilities.DebugMsg("Leaving VerifyPurchase, returning null");
-        return null;
+            return "Unsupported platform";
+        }
     }
 
     /// <summary>

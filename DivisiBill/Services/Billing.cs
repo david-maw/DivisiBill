@@ -1,5 +1,6 @@
 ﻿using DivisiBill.InAppBilling;
 using System.Diagnostics;
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -57,7 +58,7 @@ internal static class Billing
     /// <summary>
     /// The status of a billing operation, typically returned from a method that performs some billing operation.
     /// </summary>
-    public readonly union StringOrBillingStatus(string, Billing.BillingStatusType);
+    public readonly union StringOrBillingStatus(string, Billing.BillingStatusType, int);
     public readonly union InAppBillingPurchaseOrBillingStatus(InAppBillingPurchase, Billing.BillingStatusType);
     public readonly union IInAppBillingOrBillingStatus(IInAppBilling, Billing.BillingStatusType);
     public enum BillingStatusType
@@ -86,7 +87,7 @@ internal static class Billing
     internal static InAppBillingPurchase? ProPurchase { get; private set; } = null;
 
     /// <summary>
-    /// True if ProPurchase is referring to a Pro product license, false if it is a subscription license.
+    /// True if ProPurchase is referring to a Pro product purchase, false if it is a subscription purchase.
     /// It is just a shorthand for ProPurchase being both set and for ProProductId, it is set in a variety of places
     /// but primarily by <see cref="GetHasProLicenseAsync"/>.
     /// </summary>
@@ -94,6 +95,8 @@ internal static class Billing
 
     /// <summary>
     /// Check the license service for a pro subscription or pro product and return a value indicating the outcome.
+    /// This has the important side effect of replacing the ProPurchase property with the last known Pro purchase,
+    /// either a subscription or a product, and setting ProPurchaseIsProduct to indicate whether it is a product or not.
     /// </summary>
     /// <returns>
     /// One of the BillingStatus enumerated types
@@ -123,7 +126,7 @@ internal static class Billing
                 var fakeRes = await GetInAppBillingPurchaseFakeAsync(json, signatureB64);
                 switch (fakeRes)
                 {
-                    case string resultString:
+                    case int scansLeft: // Not an actual count of scans, but zero or a positive number indicates success, for historical reasons
                         ProPurchase = new InAppBillingPurchase()
                         {
                             ProductId = ProProductId, // temporary
@@ -133,7 +136,7 @@ internal static class Billing
                             Signature = signatureB64,
                             OriginalJson = json
                         };
-                        if (int.TryParse(resultString, out int scans) && scans >= 0)
+                        if (scansLeft >= 0)
                         {
                             ProPurchase.State = PurchaseState.Purchased;
                             ProPurchaseIsProduct = true;
@@ -141,7 +144,7 @@ internal static class Billing
                         }
                         else
                         {
-                            Utilities.DebugMsg("In GetHasProLicenseAsync, failed to parse scans from web service result: " + resultString);
+                            Utilities.DebugMsg("In GetHasProLicenseAsync, failed to parse scans from web service result: " + scansLeft);
                             return BillingStatusType.notVerified;
                         }
                     case Billing.BillingStatusType fakeFail:
@@ -232,17 +235,21 @@ internal static class Billing
             Utilities.DebugMsg("In Billing.PurchaseProSubscriptionAsync, PurchaseItemAsync returned null");
         else
         {
-            string? validationResult = await CallWs.VerifyPurchase(ProPurchase);
-
-            if (validationResult is null)
-                Utilities.DebugMsg("In Billing.PurchaseProSubscriptionAsync, CallWs.VerifyPurchase returned null");
-            else if (!int.TryParse(validationResult, out int result))
-                Utilities.DebugMsg($"In Billing.PurchaseProSubscriptionAsync, CallWs.VerifyPurchase did not return an integer ({validationResult}), meaning error");
-            else if (result < 0)
-                Utilities.DebugMsg($"In Billing.PurchaseProSubscriptionAsync, CallWs.VerifyPurchase returned a negative number {result}, meaning error");
-            else
-                return true;
+            var validationResult = await CallWs.VerifyPurchase(ProPurchase);
+            switch (validationResult)
+            {
+                case int scansLeft:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned {scansLeft}");
+                    return scansLeft >= 0;
+                case string failureMessage:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned error message: {failureMessage}");
+                    return false;
+                case HttpStatusCode statusCode:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned HTTP status code: {statusCode}");
+                    return false;
+            }
         }
+
         Utilities.DebugMsg("Returning FALSE from Billing.PurchaseProSubscriptionAsync");
         return false;
     }
@@ -277,7 +284,7 @@ internal static class Billing
                 var fakeRes = await GetInAppBillingPurchaseFakeAsync(json, signatureB64);
                 switch (fakeRes)
                 {
-                    case string resultString:
+                    case int scansLeft: // Not an actual count of scans, but zero or a positive number indicates success, for historical reasons
                         ProPurchase = new InAppBillingPurchase()
                         {
                             ProductId = ProProductId, // temporary
@@ -287,7 +294,7 @@ internal static class Billing
                             Signature = signatureB64,
                             OriginalJson = json
                         };
-                        if (int.TryParse(resultString, out int scans) && scans >= 0)
+                        if (scansLeft >= 0)
                         {
                             ProPurchase.State = PurchaseState.Purchased;
                             ProPurchaseIsProduct = true;
@@ -359,47 +366,48 @@ internal static class Billing
             Utilities.DebugMsg("In Billing.PurchaseProProductAsync, PurchaseItemAsync returned null");
         else
         {
-            string? validationResult = await CallWs.VerifyPurchase(ProPurchase);
-            if (validationResult is null)
-                Utilities.DebugMsg("In Billing.PurchaseProProductAsync, CallWs.VerifyPurchase returned null");
-            else if (!int.TryParse(validationResult, out int result))
-                Utilities.DebugMsg($"In Billing.PurchaseProProductAsync, CallWs.VerifyPurchase did not return an integer ({validationResult}), meaning error");
-            else if (result < 0)
-                Utilities.DebugMsg($"In Billing.PurchaseProProductAsync, CallWs.VerifyPurchase returned a negative number {result}, meaning error");
-            else
+            var validationResult = await CallWs.VerifyPurchase(ProPurchase);
+            switch (validationResult)
             {
-                ProPurchaseIsProduct = true;
-                return true;
+                case int scansLeft:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned {scansLeft}");
+                    return scansLeft >= 0;
+                case string failureMessage:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned error message: {failureMessage}");
+                    return false;
+                case HttpStatusCode statusCode:
+                    Utilities.DebugMsg($"In PurchaseProProductAsync, CallWs.VerifyPurchase returned HTTP status code: {statusCode}");
+                    return false;
             }
         }
-        Utilities.DebugMsg("Returning FALSE from Billing.PurchaseProProductAsync");
         return false;
     }
 
     /// <summary>
-    /// Remove a Pro product license from the store (but not from our list of used licenses). Usually because it is being replaced.
+    /// Remove a Pro product purchase order from the store (but not from our list of used licenses). Usually because it is being replaced. This works
+    /// even for a purchase we cannot verify, so as to provide a recovery path from corrupted data.
     /// </summary>
     /// <returns>A task that represents the asynchronous operation. The task result contains a boolean indicating whether the license was successfully consumed.</returns>
     internal static async Task<bool> ConsumeProLicenseAsync()
     {
         if (Utilities.IsWinUI)
             return false; // Not implemented for Windows 
-        BillingStatusType test = await GetHasProProductAsync();
-        Utilities.DebugMsg("In ConsumeDepletedProLicense, license purchase test returned " + test);
         if (ProPurchase is not null && ProPurchase.ProductId is not null && ProPurchase.PurchaseToken is not null)
         {
             // Notify the store that it can forget about this item, and allow the user to purchase another.
             bool consumed = await ConsumeItemAsync(ProPurchase.ProductId, ProPurchase.PurchaseToken);
             if (consumed)
             {
-                Utilities.DebugMsg("In ConsumeDepletedProLicense, consumed a pro license, Order ID = " + ProPurchase.Id);
+                Utilities.DebugMsg("In ConsumeProLicenseAsync, consumed a purchase, Order ID = " + ProPurchase.Id);
                 ProPurchaseIsProduct = false;
                 ProPurchase = null;
             }
             else
-                Utilities.DebugMsg("In ConsumeDepletedProLicense, failed to consume a license, Order ID = " + ProPurchase.Id);
+                Utilities.DebugMsg("In ConsumeProLicenseAsync, failed to consume a purchase, Order ID = " + ProPurchase.Id);
             return consumed;
         }
+        else
+            Utilities.DebugMsg("In ConsumeProLicenseAsync, nothing to do");
         return false;
     }
     #endregion
@@ -439,7 +447,7 @@ internal static class Billing
                 string json = Encoding.UTF8.GetString(Convert.FromBase64String(Generated.BuildInfo.DivisiBillTestOcrJsonB64));
                 string signatureB64 = Generated.BuildInfo.DivisiBillTestOcrSignatureB64;
                 var fakeRes2 = await GetInAppBillingPurchaseFakeAsync(json, signatureB64);
-                if (fakeRes2 is string resultString)
+                if (fakeRes2 is int scansLeft)
                 {
                     OcrPurchase = new InAppBillingPurchase() // Set regardless of whether verification works or fails
                     {
@@ -450,11 +458,11 @@ internal static class Billing
                         Signature = signatureB64,
                         OriginalJson = json
                     };
-                    if (resultString is not null && int.TryParse(resultString, out int scans))
+                    if (scansLeft >= 0)
                     {
                         OcrPurchase.State = PurchaseState.Purchased;
-                        ScansLeft = scans;
-                        return scans;
+                        ScansLeft = scansLeft;
+                        return scansLeft;
                     }
                 }
                 else
@@ -494,34 +502,35 @@ internal static class Billing
     /// <summary>
     /// Purchase an OCR license from an app store then check it against our web service to make sure it is legitimate.
     /// </summary>
-    /// <returns>Scans remaining or a negative number if the purchase failed</returns>
+    /// <returns>Integer Scans remaining or a string reporting the error if the purchase failed</returns>
     internal static async Task<IntOrString> PurchaseOcrLicenseAsync()
     {
         Debug.Assert(App.Settings is not null);
         if (await GetHasOcrLicenseAsync() < ScansWarningLevel)
             await ConsumeDepletedOcrLicense(); // If we have a license with too few scans left, consume it so the user can buy another
         OcrPurchase = await PurchaseItemAsync(OcrLicenseProductId, App.Settings.UserKey);
-        IntOrString result;
         if (OcrPurchase is null)
-            result = "OcrPurchase is null";
+            return "PurchaseItem failed, returned OcrPurchase is null"; // report the problem
         else
         {
-            string? validationResult = await CallWs.VerifyPurchase(OcrPurchase);
-            result = validationResult is null || !int.TryParse(validationResult, out int parsedResult)
-                ? "validationResult is null or not an integer"
-                : parsedResult == -408 ? "no internet"
-                : parsedResult;
+            var validationResult = await CallWs.VerifyPurchase(OcrPurchase);
+            switch (validationResult)
+            {
+                case int scansLeft:
+                    Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, CallWs.VerifyPurchase returned {scansLeft}");
+                    ScansLeft = scansLeft;
+                    return scansLeft;
+                case string failureMessage:
+                    Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, CallWs.VerifyPurchase returned error message: \"{failureMessage}\", unusable scans left = {ScansLeft}");
+                    return failureMessage;
+                case HttpStatusCode statusCode:
+                    Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, CallWs.VerifyPurchase returned HTTP status code: {statusCode}");
+                    return $"HTTP status code: {statusCode}";
+                default:
+                    Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, CallWs.VerifyPurchase returned unexpected result: {validationResult}");
+                    return "Unexpected result from CallWs.VerifyPurchase";
+            }
         }
-        switch (result)
-        {
-            case string s:
-                Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, purchase failed: \"{s}\", unusable scans left = {ScansLeft}");
-                break;
-            case int intResult:
-                Utilities.DebugMsg($"In PurchaseOcrLicenseAsync, OCR scans purchased = {intResult}, scans left = {ScansLeft}");
-                break;
-        }
-        return result;
     }
     /// <summary>
     /// Remove an OCR license from the store (but not from our list of used licenses) once it has too few scans, 
@@ -793,7 +802,7 @@ internal static class Billing
     /// Only compiled in DEBUG builds and only used on Windows for testing.
     /// </summary>
     /// <param name="androidJson">JSON representation of a license</param>
-    /// <returns></returns>
+    /// <returns>Either a BillingStatusType or a string error message which implies a failed purchase, only returning an int indicates success</returns>
     private static async Task<StringOrBillingStatus> GetInAppBillingPurchaseFakeAsync(string androidJson, string signatureB64)
     {
         Utilities.DebugMsg("In GetInAppBillingPurchaseFakeAsync");
@@ -818,22 +827,29 @@ internal static class Billing
         {
             InAppBillingPurchase fakePurchase = new() { OriginalJson = androidJson, Signature = signatureB64, ProductId = productId, State = PurchaseState.Purchased };
 
-            string? validationResult = await CallWs.VerifyPurchase(fakePurchase);
-
-            if (validationResult is null)
+            var validationResult = await CallWs.VerifyPurchase(fakePurchase);
+            switch (validationResult)
             {
-                Utilities.DebugMsg("In GetInAppBillingPurchaseFakeAsync, VerifyPurchase returned null, returning notFound");
-                return BillingStatusType.notFound;
-            }
-            else if (validationResult == "-408")
-            {
-                Utilities.DebugMsg("In GetInAppBillingPurchaseFakeAsync, VerifyPurchase returned timeout, returning noInternet");
-                return BillingStatusType.noInternet;
-            }
+                case int scansLeft: // THE ONLY GOOD CASE
+                    Utilities.DebugMsg($"In GetInAppBillingPurchaseFakeAsync, VerifyPurchase for {fakePurchase.Id} ({fakePurchase.ProductId}) returned {scansLeft} scans left");
+                    return scansLeft;
 
-            Utilities.DebugMsg($"Exiting GetInAppBillingPurchaseFakeAsync, returning \"{validationResult}\"");
+                case string errorMesssage:
+                    Utilities.DebugMsg($"In GetInAppBillingPurchaseFakeAsync, VerifyPurchase for {fakePurchase.Id} ({fakePurchase.ProductId}) returned {errorMesssage}, returning failed purchase");
+                    return errorMesssage;
 
-            return validationResult;
+                case HttpStatusCode statusCode:
+                    if (statusCode == HttpStatusCode.RequestTimeout)
+                    {
+                        Utilities.DebugMsg($"In GetInAppBillingPurchaseFakeAsync, VerifyPurchase for {fakePurchase.Id} ({fakePurchase.ProductId}) returned timeout, returning noInternet");
+                        return BillingStatusType.noInternet;
+                    }
+                    else
+                    {
+                        Utilities.DebugMsg($"In GetInAppBillingPurchaseFakeAsync, VerifyPurchase for {fakePurchase.Id} ({fakePurchase.ProductId}) returned status code {statusCode}, returning failed purchase");
+                        return BillingStatusType.notFound;
+                    }
+            }
         }
         catch (Exception ex)
         {
@@ -886,25 +902,32 @@ internal static class Billing
                         return BillingStatusType.notFound;
                     }
                     Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, signed {purchase.Id} found in play store purchase list, verifying with web service");
-                    string? validationResult = await CallWs.VerifyPurchase(purchase);
-
-                    if (validationResult is null || !int.TryParse(validationResult, out int scans))
+                    var validationResult = await CallWs.VerifyPurchase(purchase);
+                    switch (validationResult)
                     {
-                        Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, VerifyPurchase for {purchase.Id} ({purchase.ProductId}) did not return an int, returning failed purchase");
-                        purchase.State = PurchaseState.Failed;
-                        return purchase;
+                        case int scansLeft:
+                            Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, VerifyPurchase for {purchase.Id} ({purchase.ProductId}) returned {scansLeft} scans left");
+                            purchase.Quantity = scansLeft;
+                            return purchase;
+
+                        case string errorMesssage:
+                            Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, VerifyPurchase for {purchase.Id} ({purchase.ProductId}) returned {errorMesssage}, returning failed purchase");
+                            purchase.State = PurchaseState.Failed;
+                            return purchase;
+
+                        case HttpStatusCode statusCode:
+                            if (statusCode == HttpStatusCode.RequestTimeout)
+                            {
+                                Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, VerifyPurchase for {purchase.Id} ({purchase.ProductId}) returned timeout, returning noInternet");
+                                return BillingStatusType.noInternet;
+                            }
+                            else
+                            {
+                                Utilities.DebugMsg($"In GetInAppBillingPurchaseAsync, VerifyPurchase for {purchase.Id} ({purchase.ProductId}) returned status code {statusCode}, returning failed purchase");
+                                purchase.State = PurchaseState.Failed;
+                                return purchase;
+                            }
                     }
-                    else if (validationResult == "-408")
-                    {
-                        Utilities.DebugMsg("In GetInAppBillingPurchaseAsync, VerifyPurchase returned timeout, returning noInternet");
-                        return BillingStatusType.noInternet;
-                    }
-
-                    purchase.Quantity = scans;
-
-                    Utilities.DebugMsg($"Exiting GetInAppBillingPurchaseAsync, returning {purchase.Id} ({purchase.ProductId}) with {purchase.Quantity} in Quantity field");
-
-                    return purchase;
                 }
                 catch (InAppBillingPurchaseException pe)
                 {

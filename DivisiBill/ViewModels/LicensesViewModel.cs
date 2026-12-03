@@ -213,6 +213,7 @@ public partial class LicensesViewModel : ObservableObject
             await Utilities.DisplayAlertAsync("Error", "You did not acquire any additional OCR licenses. The purchase failed: " + purchaseError);
         else if (purchaseResult is int scans)
         {
+            OnPropertyChanged(nameof(ScansLeft));
             await Utilities.DisplayAlertAsync("Thank You", $"You now have {scans} OCR scans left");
             await App.PopAsync(); // Go back to the Settings page
         }
