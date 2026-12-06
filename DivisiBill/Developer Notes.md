@@ -466,7 +466,9 @@ CI/CD creates environment variables on the fly using secrets stored in the CI/CD
 - DivisiBillWsKey / DIVISIBILL_WS_KEY - The key required to use the DivisiBill web service. Get this from
     the web service definition in Azure. If this and the URI were stolen they could be used to reach the web service, which would reject requests without a valid product key also embedded in them. The thief would need the product key as well to get access to stored data.  
 - DivisiBillSentryDsn / DIVISIBILL_SENTRY_DSNDIVISIBILL_SENTRY_DSN - The URI required to use Sentry for DivisiBill in order to log events or crashes. In theory anyone could steal this and create fake bug reports for DivisiBill but it would not allow them to read anything so that does not seem like a significant threat.
-- DivisiBillBingMapsSecret / DIVISIBILL_BING_MAPS_SECRET - The secret required to use Bing Maps, which the Windows build does using the Community Toolkit because for now MAUI doesn't have a standard map control on Windows. Since that build is only ever used for development it is only included in GitHub secrets for simplicity and completeness. Get this from the bing maps web page.
+- DIVISIBILL_APP_MAPS_KEY - The key to use Google maps from Android, this is stored in the Android manifest at build time.
+- DivisibillMapsKey / DIVISIBILL_MAPS_KEY - The key to use Google maps via the web, we use Google maps + some custom JavaSript on Windows because the built in MAUI map is not very capable. Also used to access the Places API.
+- DivisiBillBingMapsSecret / DIVISIBILL_BING_MAPS_SECRET - The obsolete secret which was required to use Bing Maps, no longer used.
 
 In GitHub a build is controlled by an 'action' which is defined as a YAML build-and-deploy script in a specific folder
 in this case `.github\workflows\dotnet-build-android.yml`. That script needs various secrets too, specifically 4 for the keystore 
@@ -478,7 +480,6 @@ The project file also deploys the PDB file for a release build to Sentry using a
 
 A local debug build on Windows is helpful (see "Windows Debug Environment"$pwd below) but it uses some secrets that are not needed elsewhere so they are just stored as environment variables on the development system:
 
-- DIVISIBILL_BING_MAPS_SECRET - the former key to use bing maps in the Community Toolkit because MAUI doesn't do maps on Windows, unfortunately bing maps itself is no longer supported.
 - DIVISIBILL_TEST_PRO_JSON_B64 - A base-64 encoded JSON representation of a Pro License on Android
 - DIVISIBILL_TEST_OCR_JSON_B64 - A base-64 encoded JSON representation of an OCR License on Android
 
