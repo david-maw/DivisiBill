@@ -277,7 +277,7 @@ with secrets for the app (see below) and secrets for the build itself.
 The deploy secrets are:
 
 | Secret                       | Usage 
-|                              
+| --                              
 | KEYSTORE_B64                 | The base-64 encoded keystore containing the Android app signing certificate
 | KEYSTORE_PASSWORD            | The key store password
 | KEYSTORE_PASSWORD_ALIAS      | The signing key password
@@ -290,7 +290,7 @@ The build secrets are a subset of the environment variable names described above
 names as the environment variables they map to, they are:
 
 | Secret                       | Usage 
-|                              
+| --                             
 | DIVISIBILL_WS_URI            | The path to the DivisiBill web service
 | DIVISIBILL_WS_KEY            | The authentication token for the DivisiBill web service
 | DIVISIBILL_SENTRY_DSN        | The path to the Sentry application health service

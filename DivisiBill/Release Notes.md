@@ -1,6 +1,8 @@
 # Version 6.4.5
 
-## TBD
+## Stop using Android Contacts App
+
+When adding a person it was possible to select a Contact in Android to initialize the person data from. Unfortunately, prior to Android 17 this requires READ_CONTACTS permission which is no longer available to DivisiBill). This change removes the ability to select a contact (though there is nothing to prevent you from manually copying data from the Contacts app and pasting it into DivisiBill. When you add a new person you can still enter their name and email address, but you have to do it manually.
 
 # Version 6.4.4
 
