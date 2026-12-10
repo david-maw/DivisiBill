@@ -45,6 +45,7 @@ public partial class SettingsViewModel : ObservableObjectPlus
         OnPropertyChanged(nameof(LicenseChecked));
         OnPropertyChanged(nameof(HasProSubscription));
         OnPropertyChanged(nameof(InvalidProLicense));
+        OnPropertyChanged(nameof(IsLimited));
         OnPropertyChanged(nameof(ScansLeft));
         OnPropertyChanged(nameof(IsOcrPurchaseAllowed));
         OnPropertyChanged(nameof(InvalidOcrLicense));
@@ -53,8 +54,6 @@ public partial class SettingsViewModel : ObservableObjectPlus
         FakeLocation = App.FakeLocation;
         UseFakeLocation = App.UseFakeLocation;
         HasPassword = CryptManager.HasStoredPassword;
-        // Ones where side effects are needed when they change
-        IsLimited = App.IsLimited;
         // Meal default values may have changed if the current meal changed
         if (Mvm is not null)
         {
@@ -121,8 +120,7 @@ public partial class SettingsViewModel : ObservableObjectPlus
     private void ResetCheckBoxes() => App.Settings.ResetCheckboxes();
     #endregion
     #region Transient Properties
-    [ObservableProperty]
-    public partial bool IsLimited { get; set; } = true; // Be sure to react to it being set false
+    public bool IsLimited => App.IsLimited; // Be sure to react to it being set false
 
     public bool IsOcrPurchaseAllowed => ScansLeft < Billing.ScansWarningLevel; // Includes the case where the user has purchased no scans yet
     public int ScanOption
