@@ -94,20 +94,15 @@ jobs:
               }
           }
 
-  build:
+  test-and-build-divisibill:
 
-    strategy:
-      matrix:
-        configuration: [Release]
-
-    runs-on: windows-latest  # For a list of available runner types, refer to
-                             # https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#jobsjob_idruns-on
+    runs-on: windows-latest
 
     env:
       App_Name: DivisiBill
 
     steps:
-    - name: Checkout
+    - name: Checkout App
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
@@ -127,8 +122,6 @@ jobs:
     
     # Test the release
     - name: Test
-      env:
-        SIXLABORS_LICENSE_KEY: ${{ secrets.SIXLABORS_LICENSE_KEY }}
       run: dotnet test DivisiBill.Tests/DivisiBill.Tests.csproj -c:Release -f:net11.0-windows10.0.19041.0
       
     # Restore the aAndroid keystore used to sign the APK/AAB    
@@ -139,7 +132,6 @@ jobs:
     # Build to apk and aab
     - name: Build
       env:
-        SIXLABORS_LICENSE_KEY: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         DIVISIBILL_WS_URI: ${{ secrets.DIVISIBILL_WS_URI }}
         DIVISIBILL_WS_KEY: ${{ secrets.DIVISIBILL_WS_KEY }}
         DIVISIBILL_MAPS_KEY: ${{ secrets.DIVISIBILL_MAPS_KEY }}
