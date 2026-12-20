@@ -135,6 +135,35 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
     private async Task Add()
     {
         Person p = new(Guid.NewGuid());
+        Contact? contact = null;
+        if (OperatingSystem.IsAndroidVersionAtLeast(37))
+        {
+            // TODO: New contact picker logic here
+        }
+        else if (OperatingSystem.IsAndroidVersionAtLeast(30)) // All non-ancient Android releases support old contact picker 
+        {
+            try
+            {
+                if (await Utilities.HasContactsReadPermissionAsync())
+                    contact = await Contacts.Default.PickContactAsync();
+            }
+            catch (PermissionException)
+            {
+                // Permission denied, just ignore it and offer up a screen with no initial values
+            }
+            catch (Exception ex)
+            {
+                ex.ReportCrash();
+            }
+        }
+
+        if (contact is not null)
+        {
+            p.FirstName = contact.GivenName;
+            p.MiddleName = contact.MiddleName;
+            p.LastName = contact.FamilyName;
+            p.Email = contact.Emails.FirstOrDefault()?.EmailAddress;
+        }
         ShowDetails(p);
     }
 
