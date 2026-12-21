@@ -3,6 +3,7 @@ using global::Android.App;
 using global::Android.Content;
 using global::Android.Content.PM;
 using global::Android.OS;
+using global::Android.Provider;
 using global::Android.Views;
 using global::Android.Widget;
 
@@ -10,6 +11,7 @@ namespace DivisiBill.Platforms.Android;
 
 [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
+#region Intent Filters to Support Opening an Archive
 [IntentFilter(
     [Intent.ActionView, Intent.ActionOpenDocument, Intent.ActionGetContent],
     Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
@@ -40,8 +42,79 @@ namespace DivisiBill.Platforms.Android;
     Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
     DataMimeType = "text/xml"
 )]
+#endregion
 public class MainActivity : MauiAppCompatActivity
 {
+    #region Contact Picking
+    private const int PickContactRequestCode = 9142;
+    private static TaskCompletionSource<(global::Android.Net.Uri?, string[]?)>? pendingContactRequest;
+    private static string[]? pendingProjection;
+
+    /// <summary>
+    /// Presents the Android contact picker and asynchronously returns the selected contact.
+    /// </summary>
+    /// <returns>A task that returns the selected contact URI and requested contact data.</returns>
+    /// <exception cref="InvalidOperationException">No current Android activity is available, a contact picker request is already in progress, or no activity is
+    /// available to pick contacts.</exception>
+    public static Task<(global::Android.Net.Uri?, string[]?)> PickContactAsync()
+    {
+        Activity activity = Platform.CurrentActivity
+            ?? throw new InvalidOperationException("No current Android activity is available.");
+
+        if (pendingContactRequest is not null)
+            throw new InvalidOperationException("A contact picker request is already in progress.");
+
+        Intent intent;
+        if (OperatingSystem.IsAndroidVersionAtLeast(37))
+        {
+            intent = new Intent(ContactsPickerSessionContract.ActionPickContacts);
+            List<string> requestedFields =
+            [
+                ContactsContract.CommonDataKinds.StructuredName.ContentItemType,
+                ContactsContract.CommonDataKinds.Email.ContentItemType
+            ];
+            intent.PutStringArrayListExtra(
+                ContactsPickerSessionContract.ExtraPickContactsRequestedDataFields,
+                requestedFields);
+            intent.PutExtra(ContactsPickerSessionContract.ExtraPickContactsMatchAllDataFields, false);
+            intent.PutExtra(ContactsPickerSessionContract.ExtraPickContactsSelectionLimit, 1);
+            intent.PutExtra(Intent.ExtraAllowMultiple, false);
+            pendingProjection =
+            [
+                ContactsContract.Contacts.InterfaceConsts.DisplayNamePrimary,
+                ContactsContract.Data.InterfaceConsts.Mimetype,
+                ContactsContract.CommonDataKinds.StructuredName.GivenName,
+                ContactsContract.CommonDataKinds.StructuredName.MiddleName,
+                ContactsContract.CommonDataKinds.StructuredName.FamilyName,
+                ContactsContract.CommonDataKinds.Email.Address,
+                ContactsContract.CommonDataKinds.Email.InterfaceConsts.Type,
+                ContactsContract.CommonDataKinds.Email.InterfaceConsts.Label
+            ];
+        }
+        else // older Android Version, just return the contact URI and let the caller query for the data they want
+        {
+            intent = new Intent(Intent.ActionPick, ContactsContract.Contacts.ContentUri);
+            pendingProjection =
+            [
+                ContactsContract.Contacts.InterfaceConsts.DisplayNamePrimary
+            ];
+        }
+
+        pendingContactRequest = new TaskCompletionSource<(global::Android.Net.Uri?, string[]?)>();
+
+        try
+        {
+            activity.StartActivityForResult(intent, PickContactRequestCode);
+            return pendingContactRequest.Task;
+        }
+        catch (ActivityNotFoundException)
+        {
+            pendingContactRequest = null;
+            throw new InvalidOperationException("No activity is available to pick contacts.");
+        }
+    }
+    #endregion
+    #region Restoring an Archive
     // Indicates that the process was started via a file intent
     public static bool IsIntentLaunch { get; private set; }
 
@@ -82,6 +155,25 @@ public class MainActivity : MauiAppCompatActivity
     {
         Platform.OnRequestPermissionsResult(requestCode, permissions, grantResults);
         base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        if (requestCode == PickContactRequestCode)
+        {
+            TaskCompletionSource<(global::Android.Net.Uri?, string[]?)>? pendingRequest = pendingContactRequest;
+            pendingContactRequest = null;
+
+            if (pendingRequest is not null)
+            {
+                global::Android.Net.Uri? selectedUri = resultCode == Result.Ok ? data?.Data : null;
+                pendingRequest.TrySetResult((selectedUri, pendingProjection));
+            }
+
+            return;
+        }
+
+        base.OnActivityResult(requestCode, resultCode, data);
     }
 
     protected override void OnNewIntent(Intent? intent)
@@ -138,9 +230,10 @@ public class MainActivity : MauiAppCompatActivity
             return intent.GetParcelableExtra(Intent.ExtraStream) as global::Android.Net.Uri;
         }
     }
+    #endregion
 }
 
-
+#region Handling Double Back Press to Quit
 internal class BackPress(Activity activity) : OnBackPressedCallback(true)
 {
     private long backPressed;
@@ -160,3 +253,4 @@ internal class BackPress(Activity activity) : OnBackPressedCallback(true)
         }
     }
 }
+#endregion

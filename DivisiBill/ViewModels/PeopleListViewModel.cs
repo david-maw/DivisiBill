@@ -3,6 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using DivisiBill.Models;
 using DivisiBill.Services;
 using System.Collections.ObjectModel;
+#if ANDROID
+using DivisiBill.Platforms.Android;
+#endif
 
 namespace DivisiBill.ViewModels;
 
@@ -138,9 +141,20 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
         Contact? contact = null;
         if (OperatingSystem.IsAndroidVersionAtLeast(37))
         {
-            // TODO: New contact picker logic here
+#if ANDROID
+            try
+            {
+                (global::Android.Net.Uri? contactUri, string[]? projection) = await MainActivity.PickContactAsync();
+                if (contactUri is not null)
+                    contact = ContactManagement.GetSelectedContactDetails(contactUri, projection);
+            }
+            catch (Exception ex)
+            {
+                ex.ReportCrash();
+            }
+#endif
         }
-        else if (OperatingSystem.IsAndroidVersionAtLeast(30)) // All non-ancient Android releases support old contact picker 
+        else if (OperatingSystem.IsAndroidVersionAtLeast(30)) // All non-ancient Android releases support old contact picker
         {
             try
             {
