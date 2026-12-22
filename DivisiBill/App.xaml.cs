@@ -2,7 +2,6 @@
 using DivisiBill.Services;
 using Microsoft.Maui.Handlers;
 using System.ComponentModel;
-using System.Diagnostics;
 
 namespace DivisiBill;
 
@@ -73,7 +72,6 @@ public partial class App : Application, INotifyPropertyChanged
     {
         Utilities.DebugMsg("App constructor entered");
         InitializeComponent();
-        DebugInitialize();
 #if WINDOWS
         // Do not show on/off text with switch, see https://github.com/dotnet/maui/issues/6177
         SwitchHandler.Mapper.AppendToMapping("Custom", (h, v) =>
@@ -437,48 +435,6 @@ public partial class App : Application, INotifyPropertyChanged
             Settings.IsCloudAccessAllowed = await Utilities.AskAsync("Cloud Backup is Off",
                 "The 'Allow Cloud Backup' program setting is off. Do you want to turn it on?");
         return IsCloudAllowed;
-    }
-    #endregion
-    #region Debug Features
-    [Conditional("DEBUG")]
-    public static void DebugInitialize() => AndroidDebugInitializeBaseFolderPath();
-
-    [Conditional("ANDROID")]
-    public static void AndroidDebugInitializeBaseFolderPath()
-    {
-        // Running on Android 10 (API 29) a Xamarin Forms app can use publicly visible files, the next block of code enables that for testing purposes
-        string debugRoot = @"/storage/emulated/0/Documents";
-
-        if (Directory.Exists(debugRoot))
-            Utilities.DebugMsg("Found " + debugRoot);
-        DirectoryInfo di = new(debugRoot);
-        if (di.Exists)
-        {
-            try
-            {
-                FileAttributes v = di.Attributes;
-                string debugDir = Path.Combine(debugRoot, BaseFolderName);
-                Directory.CreateDirectory(debugDir);
-                using (Stream testStream = new FileStream(Path.Combine(debugDir, "test"), FileMode.Create, FileAccess.Write))
-                    File.Delete(Path.Combine(debugDir, "test"));
-
-                string PersonPathName = Path.Combine(debugDir, Person.PersonFolderName, Person.PersonFileName);
-                if (File.Exists(PersonPathName))
-                    using (Stream testStream = new FileStream(PersonPathName, FileMode.Open, FileAccess.Read))
-                    {
-                        BaseFolderPath = debugDir;
-                    } // We are allowed to use files in a folder the developer can see, so do that
-            }
-            // No problem if this faults, we just keep the standard BaseFolderPath, so log it and go on
-            catch (UnauthorizedAccessException ex)
-            {
-                Utilities.DebugMsg("Unauthorized Access to " + debugRoot + " : " + ex);
-            }
-            catch (Exception ex)
-            {
-                Utilities.DebugMsg("Exception writing to " + debugRoot + " : " + ex);
-            }
-        }
     }
     #endregion
     #region Licensing
