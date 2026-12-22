@@ -54,7 +54,7 @@
                                 Grid.Row="2"
                                 Margin="5"
                                 Command="{Binding SelectArchiveCommand}"
-                                Text="Select" />
+                                Text="Select Archive" />
                             <Button
                                 Grid.Row="2"
                                 Margin="5"
@@ -85,13 +85,15 @@
                         <!--#endregion-->
                         <!--#region Date Range -->
                         <Label Text="{Binding MealsText}" FontAttributes="Bold" HorizontalOptions="Center"/>
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="0" Margin="0,-20,0,0">
+                        <HorizontalStackLayout HorizontalOptions="Center">
                             <DatePicker
+                                MinimumWidthRequest="140"
                                 Date="{Binding StartDate}"
                                 MaximumDate="{Binding FinishDate}"
                                 MinimumDate="{Binding EarliestStartDate}" />
-                            <Label Text="to" VerticalOptions="Center" />
+                            <Label Text="to" VerticalOptions="Center" Margin="5,0"/>
                             <DatePicker
+                                MinimumWidthRequest="140"
                                 Date="{Binding FinishDate}"
                                 MaximumDate="{Binding LatestFinishDate}"
                                 MinimumDate="{Binding StartDate}" />
