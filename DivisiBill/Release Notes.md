@@ -1,6 +1,8 @@
 # Version 6.4.6
 
-## TBD
+## Refine person nicknames and display names
+
+Where a person's nickname matches their first name or is not set the name is now displayed more simply as the first name followed by the middle and last names if there are any. Parentheses are only used when a nickname different to the first name is specified.
 
 # Version 6.4.5
 

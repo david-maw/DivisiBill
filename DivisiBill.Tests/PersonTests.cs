@@ -27,7 +27,7 @@ public class PersonTests
         {
             FirstName = "Alice",
             LastName = "Smith",
-            NicknameForPersistence = "Al" // used to set nickname field
+            ActualNickname = "Al" // used to set nickname field
         };
 
         person.Nickname = null;

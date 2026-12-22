@@ -658,20 +658,22 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
             }
         }
     }
-    public bool IsInUse => Meal.CurrentMeal is not null && Meal.CurrentMeal.Costs.Any(pc => pc.Diner == this);
+    public bool IsInUse => Meal.CurrentMeal?.Costs.Any(pc => pc.Diner == this) ?? false;
+
+    /// <summary>
+    /// Gets the formatted name of the person, including their nickname if it is set and different from their first name.
+    /// examples: "Fred", "Dave", "John Smith", "Bob (Robert Smith)", "Eve (Evangeline Throatwarbler-Mangrove)"
+    /// </summary>
     public string DisplayName
     {
         get
         {
-            StringBuilder s = new();
-            if ((Nickname != FirstName) || (middleName is not null))
-                s.Append(firstName);
-            if (middleName is not null)
-                s.Append(" " + middleName);
-            if (lastName is not null)
-                s.Append(" " + lastName);
-            string y = s.ToString().Trim();
-            return !string.IsNullOrEmpty(y) && (y != Nickname) ? Nickname + " (" + y + ")" : Nickname;
+            string fullName = FullName;
+            return string.IsNullOrEmpty(fullName) || string.Equals(fullName, nickname, StringComparison.Ordinal)
+                ? Nickname
+                : string.IsNullOrEmpty(nickname) || string.Equals(firstName, nickname, StringComparison.Ordinal)
+                    ? fullName
+                    : Nickname + " (" + fullName + ")";
         }
     }
 
@@ -701,10 +703,13 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
             {
                 firstName = value;
                 OnPropertyChanged();
+                if (string.IsNullOrEmpty(nickname))
+                {
+                    OnPropertyChanged(nameof(Nickname));
+                    OnPropertyChanged(nameof(ActualNickname));
+                }
                 OnPropertyChanged(nameof(FullName));
                 OnPropertyChanged(nameof(DisplayName));
-                if (nickname is null)
-                    OnPropertyChanged(nameof(Nickname));
             }
         }
         get => firstName;
@@ -749,13 +754,14 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     /// This is a simplified version of Nickname used so as not to store anything if no nickname has been set. 
     /// </summary>
     [DataMember(EmitDefaultValue = false, Name = "Nickname")]
-    public string? NicknameForPersistence
+    public string? ActualNickname
     {
         get => string.IsNullOrWhiteSpace(nickname) || nickname.Equals(FirstName, StringComparison.OrdinalIgnoreCase) ? null : nickname;
         set => Nickname = value ?? "";
     }
+
     /// <summary>
-    /// The actual property, used a run time
+    /// The actual property, used at run time, attempts to set it to the same value as FirstName cause it to be set to the empty string.
     /// </summary>
     [IgnoreDataMember]
     public string Nickname
@@ -775,7 +781,6 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
         }
         get => string.IsNullOrWhiteSpace(nickname) ? string.IsNullOrWhiteSpace(firstName) ? "" : firstName : nickname;
     }
-    public bool ShouldSerializeNickname => false; // && !string.IsNullOrEmpty(Nickname) || !Nickname.Equals(FirstName, StringComparison.OrdinalIgnoreCase);
 
     [DataMember(EmitDefaultValue = false)]
     public string? Email
