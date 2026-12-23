@@ -84,8 +84,6 @@ public partial class App : Application, INotifyPropertyChanged
                 //h.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(3);
             });
 #endif
-        // Change all Entry controls to auto-select text
-        ModifyEntry();
         // Enable connectivity monitoring
         Connectivity.ConnectivityChanged += Connectivity_ConnectivityChanged;
 #if ANDROID
@@ -100,28 +98,11 @@ public partial class App : Application, INotifyPropertyChanged
         Connectivity.ConnectivityChanged -= Connectivity_ConnectivityChanged;
     }
 
-    public static new App Current => Application.Current as App ?? throw new InvalidOperationException("Application.Current is not of type App");
-
     /// <summary>
-    /// Update all Entry controls so they initially select all text when focused
+    /// Gets the current application instance as an App type as opposed to an Application? type.
     /// </summary>
-    private static void ModifyEntry() => EntryHandler.Mapper.AppendToMapping("MyCustomization", (handler, view) =>
-        {
-#if ANDROID
-            handler.PlatformView.SetSelectAllOnFocus(true);
-#elif IOS || MACCATALYST
-            handler.PlatformView.EditingDidBegin += (s, e) =>
-            {
-                handler.PlatformView.PerformSelector(new ObjCRuntime.Selector("selectAll"), null, 0.0f);
-            };
-#elif WINDOWS
-            handler.PlatformView.GotFocus += (s, e) =>
-            {
-                if (s is Microsoft.UI.Xaml.Controls.TextBox textBox)
-                    textBox.SelectAll();
-            };
-#endif
-        });
+    /// <remarks>Throws an InvalidOperationException if Application.Current is not an App - mostly to satisfy the compiler.</remarks>
+    public static new App Current => Application.Current as App ?? throw new InvalidOperationException("Application.Current is not of type App");
     #endregion
     #region Lifecycle and window management
     #region Persist Changes
