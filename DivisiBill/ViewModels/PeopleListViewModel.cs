@@ -44,7 +44,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
         {
             if (IsInUse(p))
             {
-                await Utilities.ShowAppSnackBarAsync($"Failed: {p.Nickname} cannot be deleted.\nThey are sharing the current bill");
+                await Utilities.ShowAppSnackBarAsync($"Failed: {p.ShortName} cannot be deleted.\nThey are sharing the current bill");
                 return;
             }
             if (p == SelectedPerson)
@@ -64,7 +64,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
     {
         if (IsAnyDeletedPerson)
         {
-            deletedPeople.Pop().UpsertInAllPeople();
+            deletedPeople.Pop().PutInAllPeople();
             IsAnyDeletedPerson = deletedPeople.Count > 0;
             await Person.SaveSettingsAsync();
         }
@@ -128,7 +128,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
         if (p is not null)
         {
             if (IsInUse(p))
-                await Utilities.ShowAppSnackBarAsync($"Failed: {p.Nickname} is already sharing the current bill");
+                await Utilities.ShowAppSnackBarAsync($"Failed: {p.ShortName} is already sharing the current bill");
             else
                 PersonSelected?.Invoke(p, personCost);
         }
@@ -137,7 +137,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
     [RelayCommand]
     private async Task Add()
     {
-        Person p = new(Guid.NewGuid());
+        Person p = new(Guid.NewGuid()) { FirstName = "New" };
         Contact? contact = null;
         if (OperatingSystem.IsAndroidVersionAtLeast(37))
         {
@@ -178,15 +178,15 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
             p.LastName = contact.FamilyName;
             p.Email = contact.Emails.FirstOrDefault()?.EmailAddress;
         }
-        ShowDetails(p);
+        await ShowDetails(p);
     }
 
     [RelayCommand]
-    private void ShowDetails(Person personParam)
+    private async Task ShowDetails(Person personParam)
     {
         Person? p = personParam ?? SelectedPerson;
         if (p is not null)
-            ShowPerson.Invoke(p);
+            await App.PushAsync(Routes.PersonEditPage, "TargetPerson", p);
     }
 
     [ObservableProperty]

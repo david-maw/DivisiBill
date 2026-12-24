@@ -13,17 +13,17 @@ public partial class PersonCost : ObservableObject
     public Guid PersonGUID { set; get; }
 
     /// <summary>
-    /// Gets or sets the nickname of the diner associated with this instance.
+    /// Gets or sets the ShortName (not just the Nickname) of the diner associated with this instance.
     /// </summary>
-    /// <remarks>If a diner is assigned, this property returns the diner's nickname. Otherwise, it returns the
-    /// locally stored nickname value. Setting this property has no effect if a diner is already assigned, as the
-    /// diner's nickname takes precedence. If the nickname is null or consists only of whitespace, the property returns
+    /// <remarks>If a diner is assigned, this property returns the diner's ShortName. Otherwise, it returns the
+    /// locally stored value. Setting this property has no effect if a diner is already assigned, as the
+    /// diner's ShortName takes precedence. If the ShortName is null or consists only of whitespace, the property returns
     /// "Unknown" by default.</remarks>
     [XmlAttribute]
     public string Nickname
     {
         set => SetProperty(ref field, value);
-        get => !string.IsNullOrWhiteSpace(Diner?.Nickname) ? Diner.Nickname : field.NullIfWhiteSpace() ?? "Unknown";
+        get => !string.IsNullOrWhiteSpace(Diner?.ShortName) ? Diner.ShortName ?? "" : field.NullIfWhiteSpace() ?? "Unknown";
     }
 
     /// <summary>

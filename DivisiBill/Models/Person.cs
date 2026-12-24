@@ -1,8 +1,8 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using DivisiBill.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Xml;
@@ -62,7 +62,7 @@ public class GuidMappingEntry : IComparable<GuidMappingEntry>, IEquatable<GuidMa
 
 [DataContract(Name = "Person", Namespace = "http://schemas.datacontract.org/2004/07/DivisiBill.DataStore")]
 [DebuggerDisplay("{DisplayName} - {PersonGUID.ToString()}")]
-public class Person : INotifyPropertyChanged, IComparable<Person>
+public partial class Person : ObservableObjectPlus, IComparable<Person>
 {
     public const string PersonFolderName = "People";
     public const string PersonFileName = "People.xml";
@@ -269,15 +269,12 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
 
     private static readonly Dictionary<Guid, Person> Aliases = [];
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     internal static DateTime UpdateTime { get; set; }
 
     internal static bool IsDefaultList => UpdateTime == DateTime.MinValue;
     internal static bool IsSaved => IsDefaultList || App.Settings.PeopleUpdateTime == UpdateTime;
 
     public static Guid Updater { get; set; }
-    public static Person? FindByNickname(string targetNickname) => AllPeople.FirstOrDefault(person => person.Nickname?.Equals(targetNickname, StringComparison.OrdinalIgnoreCase) ?? false);
 
     public static Person? FindByGuid(Guid PersonGUID)
     {
@@ -332,9 +329,9 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
                             existingPerson.Merge(newPerson);
                         else // we have not seen this person (identified by their GUID) yet
                         {
-                            Person? p = AllPeople.FirstOrDefault(newPerson.IsSame);
+                            Person? p = AllPeople.FirstOrDefault(newPerson.IsSameName);
                             if (p is null)
-                                newPerson.UpsertInAllPeople(); // This is a brand new person
+                                newPerson.PutInAllPeople(); // This is a brand new person
                             else
                                 Aliases.Add(newPerson.PersonGUID, p); // Someone we know, but with a different PersonGUID
                         }
@@ -372,12 +369,12 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
             return FindByGuid(personGUID); // Another object with the same GUID
         else // we have not seen this person (identified by their GUID) yet
         {
-            Person? p = AllPeople.FirstOrDefault(IsSame);
+            Person? p = AllPeople.FirstOrDefault(IsSameName);
             if (p is null)
             {
                 if (personGUID.Equals(Guid.Empty))
                     personGUID = Guid.NewGuid();
-                UpsertInAllPeople(); // This is a brand new person, insert it in the correct place
+                PutInAllPeople(); // This is a brand new person, insert it in the correct place
                 UpdateTime = DateTime.Now;
                 return this;
             }
@@ -469,10 +466,6 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     }
     #region Person Data 
     #region Data Elements
-    private string? firstName;
-    private string? middleName;
-    private string? lastName;
-    private string? email;
     private Guid personGUID;
     #endregion
     #region Constructors
@@ -484,63 +477,57 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     public Person(string guidString) : this(Guid.ParseExact(guidString, "D")) { } // Guid in format 00000000-0000-0000-0000-000000000000
     public Person(Person p) : this(Guid.NewGuid())
     {
-        nickname = p.nickname;
-        firstName = p.firstName;
-        middleName = p.middleName;
-        lastName = p.lastName;
-        email = p.email;
+        Nickname = p.Nickname;
+        FirstName = p.FirstName;
+        MiddleName = p.MiddleName;
+        LastName = p.LastName;
+        Email = p.Email;
     }
     #endregion
     #region Utilities
+
+    /// <summary>
+    /// Copies the nickname, name, and email address from another person but does not change PersonGuid
+    /// </summary>
+    /// <param name="p">The person whose identity values are copied.</param>
     public void CopyIdentityFrom(Person p)
     {
-        Nickname = p.nickname;
-        FirstName = p.firstName;
-        MiddleName = p.middleName;
-        LastName = p.lastName;
-        Email = p.email;
+        Nickname = p.Nickname;
+        FirstName = p.FirstName;
+        MiddleName = p.MiddleName;
+        LastName = p.LastName;
+        Email = p.Email;
     }
 
     /// <summary>
-    /// Does this person have the same properties as the current one, this is a stronger test than IsSame
+    /// Does this person have the same name and email properties as the current one, this is a stronger test than <see cref="IsSameName"/>.
     /// </summary>
     /// <param name="p">The person object to check against</param>
     /// <returns>true of the Person has identical property values</returns>
-    public bool SameIdentityAs(Person p) => SameString(nickname, p.nickname)
-           && SameString(firstName, p.firstName)
-           && SameString(middleName, p.middleName)
-           && SameString(lastName, p.lastName)
-           && SameString(email, p.email);
+    public bool IsSameIdentityAs(Person p) => IsSameName(p) && SameString(Email, p.Email);
     private static bool SameString(string? s1, string? s2) => (string.IsNullOrEmpty(s1) && string.IsNullOrEmpty(s2))
             || string.Equals(s1, s2, StringComparison.CurrentCulture);
 
     /// <summary>
-    /// Does this person 'look like' the current one, this is a weaker test than SameIdentityAs
+    /// Does this person 'look like' the current one, so it has the same name but not necessarily the same email, this is a weaker test 
+    /// than <see cref="IsSameIdentityAs"/>.
     /// </summary>
     /// <param name="p">The person object to check against</param>
-    /// <returns>true of the Person has identical property values</returns>
-    public bool IsSame(Person p)
-    {
-        bool same =
-            this == p ||
-            (SameString(Nickname, p.Nickname)
-            && SameString(FullName, p.FullName)
-            && SameString(Email, p.Email));
-        return same;
-    }
+    /// <returns>true of the Person has identical display name property values</returns>
+    public bool IsSameName(Person p) => this == p || SameString(DisplayName, p.DisplayName);
 
-    public bool IsEmpty => string.IsNullOrWhiteSpace(nickname) && Complexity() == 0;
+    public bool IsEmpty => string.IsNullOrWhiteSpace(Nickname) && Complexity() == 0;
 
     private int Complexity()
     {
         int complexityScore = 0;
-        if (!string.IsNullOrWhiteSpace(firstName))
+        if (!string.IsNullOrWhiteSpace(FirstName))
             complexityScore += 1;
-        if (!string.IsNullOrWhiteSpace(middleName))
+        if (!string.IsNullOrWhiteSpace(MiddleName))
             complexityScore += 1;
-        if (!string.IsNullOrWhiteSpace(lastName))
+        if (!string.IsNullOrWhiteSpace(LastName))
             complexityScore += 5;
-        if (!string.IsNullOrWhiteSpace(email))
+        if (!string.IsNullOrWhiteSpace(Email))
             complexityScore += 10;
         return complexityScore;
     }
@@ -552,26 +539,26 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     /// <param name="includedString"></param>
     /// <returns></returns>
     private static bool StringIncludes(string? baseString, string? includedString) => string.IsNullOrEmpty(includedString)
-                  || (!string.IsNullOrEmpty(baseString)
-                    && baseString is not null && baseString.Equals(includedString, StringComparison.CurrentCulture));
+                  || baseString?.Equals(includedString, StringComparison.CurrentCulture) == true;
 
-    private bool Includes(Person p) => SameString(nickname, p.nickname)
-                && StringIncludes(firstName, p.firstName)
-                && StringIncludes(middleName, p.middleName)
-                && StringIncludes(lastName, p.lastName)
-                && StringIncludes(email, p.email);
+    private bool Includes(Person p) => SameString(Nickname, p.Nickname)
+                && StringIncludes(FirstName, p.FirstName)
+                && StringIncludes(MiddleName, p.MiddleName)
+                && StringIncludes(LastName, p.LastName)
+                && StringIncludes(Email, p.Email);
 
-    public bool UpsertInAllPeople()
+    /// <summary>
+    /// Adds this person to the AllPeople collection in sorted order.
+    /// </summary>
+    /// <returns>true if this person was added; false if the object was already present in AllPeople.</returns>
+    public bool PutInAllPeople()
     {
         int index = -1, newIndex = -1;
         foreach (Person item in AllPeople)
         {
             index++;
             if (item == this)
-            {
-                // WTF, it's already present
-                return false;
-            }
+                return false; // it's already present
             else if (newIndex < 0 && CompareTo(item) <= 0)
             {
                 newIndex = index;
@@ -586,11 +573,11 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     }
     public void Merge(Person p)
     {
-        nickname ??= p.nickname;
-        firstName ??= p.firstName;
-        middleName ??= p.middleName;
-        lastName ??= p.lastName;
-        email ??= p.email;
+        Nickname ??= p.Nickname;
+        FirstName ??= p.FirstName;
+        MiddleName ??= p.MiddleName;
+        LastName ??= p.LastName;
+        Email ??= p.Email;
     }
 
     /// <summary>
@@ -602,7 +589,7 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
             return;
         foreach (PersonCost pc in Meal.CurrentMeal.Costs)
         {
-            pc.Diner ??= new Person(pc.PersonGUID) { nickname = pc.Nickname, lastName = FromBill };
+            pc.Diner ??= new Person(pc.PersonGUID) { Nickname = pc.Nickname, LastName = FromBill };
             Person? personInList = pc.Diner.PersonFromList();
             if (personInList != null)
                 pc.Diner = personInList;
@@ -611,7 +598,7 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
 
     public static void MergeSimilarPeople()
     {
-        Person[] people = [.. AllPeople.OrderBy(p => p.Nickname).ThenBy(p => p.Complexity())];
+        Person[] people = [.. AllPeople.OrderBy(p => p.ShortName).ThenBy(p => p.Complexity())];
         Person currentPerson = people[^1];
         for (int i = people.Length - 2; i >= 0; i--)
         {
@@ -629,16 +616,16 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
         }
     }
 
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propChanged = null)
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         // Verify that it is in the list before moving it around 
-        if (AllPeople is not null && AllPeople.Contains(this) && propChanged is not null)
+        if (AllPeople is not null && AllPeople.Contains(this) && e.PropertyName is not null)
         {
-            if (propChanged.Equals(nameof(DisplayName)))
+            if (e.PropertyName.Equals(nameof(DisplayName), StringComparison.Ordinal))
                 AllPeople.Upsert(this); // The place in the list will have changed
             UpdateTime = DateTime.Now; // Note that the list has been updated
         }
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propChanged));
+        base.OnPropertyChanged(e);
     }
     #endregion
     #region Properties
@@ -664,138 +651,99 @@ public class Person : INotifyPropertyChanged, IComparable<Person>
     /// Gets the formatted name of the person, including their nickname if it is set and different from their first name.
     /// examples: "Fred", "Dave", "John Smith", "Bob (Robert Smith)", "Eve (Evangeline Throatwarbler-Mangrove)"
     /// </summary>
-    public string DisplayName
+    public string? DisplayName
     {
         get
         {
-            string fullName = FullName;
-            return string.IsNullOrEmpty(fullName) || string.Equals(fullName, nickname, StringComparison.Ordinal)
+            string? fullName = FullName;
+            return string.IsNullOrEmpty(fullName) || string.Equals(fullName, Nickname, StringComparison.Ordinal)
                 ? Nickname
-                : string.IsNullOrEmpty(nickname) || string.Equals(firstName, nickname, StringComparison.Ordinal)
+                : string.IsNullOrEmpty(Nickname) || string.Equals(FirstName, Nickname, StringComparison.Ordinal)
                     ? fullName
                     : Nickname + " (" + fullName + ")";
         }
     }
 
-    public string FullName
+    public string? ShortName => Nickname ?? FirstName ?? LastName;
+    private string? FullName
     {
         get
         {
             StringBuilder s = new();
-            if (firstName is not null)
-                s.Append(firstName);
-            if (middleName is not null)
-                s.Append(" " + middleName);
-            if (lastName is not null)
-                s.Append(" " + lastName);
+            if (FirstName is not null)
+                s.Append(FirstName);
+            if (MiddleName is not null)
+                s.Append(" " + MiddleName);
+            if (LastName is not null)
+                s.Append(" " + LastName);
             string y = s.ToString().Trim();
             return string.IsNullOrEmpty(y) ? Nickname : y;
         }
     }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    [NotifyPropertyChangedFor(nameof(ShortName))]
     [DataMember(EmitDefaultValue = false)]
-    public string? FirstName
+    public partial string? FirstName { get; set; }
+
+    partial void OnFirstNameChanged(string? value)
     {
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                value = null;
-            if (firstName != value)
-            {
-                firstName = value;
-                OnPropertyChanged();
-                if (string.IsNullOrEmpty(nickname))
-                {
-                    OnPropertyChanged(nameof(Nickname));
-                    OnPropertyChanged(nameof(ActualNickname));
-                }
-                OnPropertyChanged(nameof(FullName));
-                OnPropertyChanged(nameof(DisplayName));
-            }
-        }
-        get => firstName;
-    }
-    [DataMember(EmitDefaultValue = false)]
-    public string? MiddleName
-    {
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                value = null;
-            if (middleName != value)
-            {
-                middleName = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(FullName));
-                OnPropertyChanged(nameof(DisplayName));
-            }
-        }
-        get => middleName;
-    }
-    [DataMember(EmitDefaultValue = false)]
-    public string? LastName
-    {
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                value = null;
-            if (lastName != value)
-            {
-                lastName = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(FullName));
-                OnPropertyChanged(nameof(DisplayName));
-            }
-        }
-        get => lastName;
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            FirstName = normalized;
     }
 
-    private string nickname = "";
-    /// <summary>
-    /// This is a simplified version of Nickname used so as not to store anything if no nickname has been set. 
-    /// </summary>
-    [DataMember(EmitDefaultValue = false, Name = "Nickname")]
-    public string? ActualNickname
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    [NotifyPropertyChangedFor(nameof(ShortName))]
+    [DataMember(EmitDefaultValue = false)]
+    public partial string? MiddleName { get; set; }
+
+    partial void OnMiddleNameChanged(string? value)
     {
-        get => string.IsNullOrWhiteSpace(nickname) || nickname.Equals(FirstName, StringComparison.OrdinalIgnoreCase) ? null : nickname;
-        set => Nickname = value ?? "";
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            MiddleName = normalized;
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    [NotifyPropertyChangedFor(nameof(ShortName))]
+    [DataMember(EmitDefaultValue = false)]
+    public partial string? LastName { get; set; }
+
+    partial void OnLastNameChanged(string? value)
+    {
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            LastName = normalized;
     }
 
     /// <summary>
-    /// The actual property, used at run time, attempts to set it to the same value as FirstName cause it to be set to the empty string.
+    /// This the Nickname, note it does not store anything if no nickname has been set. 
     /// </summary>
-    [IgnoreDataMember]
-    public string Nickname
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    [NotifyPropertyChangedFor(nameof(ShortName))]
+    [DataMember(EmitDefaultValue = false)]
+    public partial string? Nickname { get; set; }
+
+    [ObservableProperty]
+    [DataMember(EmitDefaultValue = false)]
+    public partial string? Email { get; set; }
+    partial void OnNicknameChanged(string? value)
     {
-        set
-        {
-            string s = value?.Trim() ?? "";
-            if (s.Equals(firstName, StringComparison.OrdinalIgnoreCase))
-                s = "";
-            if (!string.Equals(nickname, s, StringComparison.OrdinalIgnoreCase))
-            {
-                nickname = s;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(FullName));
-                OnPropertyChanged(nameof(DisplayName));
-            }
-        }
-        get => string.IsNullOrWhiteSpace(nickname) ? string.IsNullOrWhiteSpace(firstName) ? "" : firstName : nickname;
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            Nickname = normalized;
     }
 
-    [DataMember(EmitDefaultValue = false)]
-    public string? Email
+    partial void OnEmailChanged(string? value)
     {
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                value = null;
-            if (email != value)
-            {
-                email = value;
-                OnPropertyChanged();
-            }
-        }
-        get => email;
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            Email = normalized;
     }
     #endregion
     #endregion

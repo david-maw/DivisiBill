@@ -2,6 +2,7 @@
 <ContentPage
     Shell.FlyoutBehavior="Disabled"
     x:DataType="PersonEditViewModel"
+    BindingContext="{PersonEditViewModel}"
     x:Class="DivisiBill.Views.PersonEditPage"
     Padding="10,0"
     Title="Person Details">
@@ -23,7 +24,7 @@
         <Label Text="Last Name" FontAttributes="Bold" Margin="0,15,0,0"/>
         <Entry Grid.Column="1" Text="{Binding CurrentPerson.LastName}" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
         <Label Text="NickName" FontAttributes="Bold" Margin="0,15,0,0"/>
-        <Entry Grid.Column="1" x:Name="nicknameEntry" Text="{Binding CurrentPerson.ActualNickname}" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
+        <Entry Grid.Column="1" x:Name="nicknameEntry" Text="{Binding CurrentPerson.Nickname }" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
         <Label Text="email" FontAttributes="Bold" Margin="0,15,0,0"/>
         <Entry Grid.Column="1" Text="{Binding CurrentPerson.Email}" ReturnType="Done" Completed="OnCompleted" Keyboard="Email"/>
     </ColumnLayout>

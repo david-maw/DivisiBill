@@ -1,46 +1,24 @@
-using DivisiBill.Models;
 using DivisiBill.ViewModels;
 
 namespace DivisiBill.Views;
 
-public partial class PersonEditPage : ContentPage, IQueryAttributable
+public partial class PersonEditPage : ContentPage
 {
-    private PersonEditViewModel? personEditViewModel;
+    private readonly PersonEditViewModel? personEditViewModel;
 
-    public PersonEditPage() => InitializeComponent();
-    public Person? TargetPerson
+    public PersonEditPage()
     {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-                // If there's a new targetPerson update the view model
-                BindingContext = personEditViewModel = TargetPerson is null ? null : new PersonEditViewModel(TargetPerson, async () => await Navigation.PopAsync());
-            }
-        }
+        InitializeComponent();
+        personEditViewModel = BindingContext as PersonEditViewModel;
     }
 
-    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    protected override async void OnNavigatedTo(NavigatedToEventArgs e)
     {
-        if (query.TryGetValue("TargetPerson", out object? targetPersonValue) && targetPersonValue is Person person)
-            TargetPerson = person;
+        base.OnNavigatedTo(e);
+        personEditViewModel?.OnNavigatedTo();
     }
 
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        if (TargetPerson is null)
-            return;
-        if (string.Equals(nicknameEntry.Text, TargetPerson.FirstName, System.StringComparison.OrdinalIgnoreCase))
-            nicknameEntry.Text = null;
-        await Task.Delay(200);
-        firstNameEntry.Focus();
-        if (firstNameEntry.Text is not null)
-            firstNameEntry.CursorPosition = firstNameEntry.Text.Length;
-    }
-    // When a field is completed, MAUI will move to the next, this exits if the field has a return type of Done 
+    // When a field is completed by pressing Enter, MAUI will move to the next, this exits if the field has a return type of Done 
     private async void OnCompleted(object? sender, System.EventArgs e)
     {
         var entry = sender as Entry;

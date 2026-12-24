@@ -227,13 +227,7 @@ public partial class MealViewModel : ObservableObjectPlus
         }
 
         if (pc.Diner is not null)
-        {
-            ShellNavigationQueryParameters navigationParameter = new()
-            {
-                    { "TargetPerson", pc.Diner }
-            };
-            await App.PushAsync(Routes.PersonEditPage, navigationParameter);
-        }
+            await App.PushAsync(Routes.PersonEditPage, "TargetPerson", pc.Diner);
         else // should never happen, but just in case...
             await Services.Utilities.DisplayAlertAsync("Unknown Person", "Sorry, there's no existing person entry corresponding to " + pc.Nickname
                 + ". Edit the bill and we'll find (or create) one.");

@@ -73,11 +73,11 @@ public partial class PeopleListPage : ContentPage
             else
             {
                 Meal.CurrentMeal.CostListAdd(p);
-                await Utilities.ShowAppSnackBarAsync($"{p.Nickname} added as a sharer of the current bill");
+                await Utilities.ShowAppSnackBarAsync($"{p.ShortName} added as a sharer of the current bill");
             }
         }
     }
-    private async void ShowPerson(Person p) => await Navigation.PushAsync(new PersonEditPage() { TargetPerson = p });
+    private async void ShowPerson(Person p) => await App.PushAsync(Routes.PersonEditPage, "TargetPerson", p);
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
