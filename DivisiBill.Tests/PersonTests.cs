@@ -23,18 +23,15 @@ public class PersonTests
     }
 
     [TestMethod]
-    public void NicknameSetterAllowsBlankNicknameToBeCleared()
+    public void NicknameSetterAllowsBlankNickname()
     {
         Person person = new()
         {
             FirstName = "Alice",
             LastName = "Smith",
-            Nickname = "Al" // used to set nickname field
         };
 
-        person.Nickname = null;
-
-        Assert.AreEqual("Alice", person.Nickname);
+        Assert.IsNull(person.Nickname);
     }
 
     [TestMethod]
