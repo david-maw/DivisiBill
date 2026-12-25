@@ -1,19 +1,22 @@
 # Version 6.4.6
 
-## Add a person list status icon
+## Add a Person List Status Icon
 
 The person list now shows an icon when the person is included in the current bill.
 
-
-## Refine person nicknames and display names
+## Refine Person Names
 
 Where a person's nickname matches their first name or is not set the name is now displayed more simply as the first name followed by the middle and last names if there are any. Parentheses are only used when a nickname different to the first name is specified.
+
+## Restore Android Contacts App
+
+When adding a new person it is once again possible to select a Contact in Android to initialize the person data from. When you add a new person you can still enter their name and email address, but you can also select a contact to copy that information from.
 
 # Version 6.4.5
 
 ## Stop using Android Contacts App
 
-When adding a person it was possible to select a Contact in Android to initialize the person data from. Unfortunately, prior to Android 17 this requires READ_CONTACTS permission which is no longer available to DivisiBill). This change removes the ability to select a contact (though there is nothing to prevent you from manually copying data from the Contacts app and pasting it into DivisiBill. When you add a new person you can still enter their name and email address, but you have to do it manually.
+When adding a person it was possible to select a Contact in Android to initialize the person data from. New security requirements in Android 17 mean this is temporarily unavailable. This change removes the ability to select a contact (though there is nothing to prevent you from manually copying data from the Contacts app and pasting it into DivisiBill. When you add a new person you can still enter their name and email address, but you have to do it manually.
 
 # Version 6.4.4
 
