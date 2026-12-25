@@ -16,7 +16,7 @@
         <DataTemplate x:Key="WithSwipe" x:DataType="PeopleListViewModel">
             <Grid ColumnDefinitions="2*,*,2*">
                 <!--TODO MAUI BUG SwipeView bug means Add and scroll will fail here until https://github.com/dotnet/maui/issues/18530 and 8870 are fixed-->
-                <SwipeView Grid.Column="0" Grid.ColumnSpan="3">
+                <SwipeView Grid.Column="0" Grid.ColumnSpan="4">
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
                             <SwipeItem BackgroundColor="PaleGreen" IconImageSource="{StaticResource GlyphLoad}"
@@ -31,11 +31,21 @@
                                        Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=DeleteCommand}"/>
                         </SwipeItems>
                     </SwipeView.RightItems>
-                    <VerticalStackLayout Grid.ColumnSpan="3" x:DataType="Person">
-                        <Label Text="{Binding Path=DisplayName}" FontSize="{StaticResource FontSizeTitle}" LineBreakMode="TailTruncation"/>
-                        <Label Text="{Binding Path=Email}" Padding="20,0,0,0"/>
-                        <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"/>
-                    </VerticalStackLayout>
+                    <Grid Grid.ColumnSpan="3" x:DataType="Person" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Label Grid.Row="0" Text="{Binding Path=DisplayName}" FontSize="{StaticResource FontSizeTitle}" LineBreakMode="TailTruncation"/>
+                        <Label Grid.Row="1" Text="{Binding Path=Email}" Padding="20,0,0,0"/>
+                        <!--#region Icon indicating this person is in use in the current Meal-->
+                        <Image
+                            Grid.Column="1" Grid.RowSpan="1"
+                            IsVisible="{Binding IsInUse}"
+                            HorizontalOptions="End"
+                            VerticalOptions="Center"
+                            WidthRequest="25"
+                            Margin="5,0"
+                            Source="{StaticResource ListGlyphCurrentMeal}"/>
+                        <!--#endregion-->
+                        <BoxView Grid.ColumnSpan="2" Grid.Row="2" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"/>
+                    </Grid>
                 </SwipeView>
                 <!--A semi-transparent button covering the left of each item on Windows so there's no need to swipe-->
                 <ImageButton Grid.Column="0" HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="{StaticResource TransparentGreen}"

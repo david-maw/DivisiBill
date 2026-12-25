@@ -1,5 +1,10 @@
 # Version 6.4.6
 
+## Add a person list status icon
+
+The person list now shows an icon when the person is included in the current bill.
+
+
 ## Refine person nicknames and display names
 
 Where a person's nickname matches their first name or is not set the name is now displayed more simply as the first name followed by the middle and last names if there are any. Parentheses are only used when a nickname different to the first name is specified.
