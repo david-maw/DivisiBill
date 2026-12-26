@@ -53,7 +53,7 @@
     <ShellContent Title="Manage Data" ContentTemplate="{DataTemplate DataManagementPage}"/>
     <ShellContent Title="List Venues by Name" ContentTemplate="{DataTemplate VenueListByNamePage}"/>
     <ShellContent Title="List Venues by Distance" ContentTemplate="{DataTemplate VenueListByDistancePage}"/>
-    <ShellContent Title="List People" ContentTemplate="{DataTemplate PeopleListPage}"/>
+    <ShellContent Title="List People" ContentTemplate="{DataTemplate PeopleListPage}" Route="{x:Static local:Routes.PeopleListPage}"/>
     <ShellContent Title="Program Settings" ContentTemplate="{DataTemplate SettingsPage}"/>
     <FlyoutItem Title="Information and Problems" Route="Information" FlyoutDisplayOptions="AsSingleItem">
         <ShellContent Title="About" ContentTemplate="{DataTemplate AboutPage}" Shell.TabBarIsVisible="True"/>

@@ -18,20 +18,10 @@ public partial class GettingStartedPage : ContentPage
             DebugMsg($"Enter GettingStartedPage.NavigatedTo, using {e.NavigationType} operation from '{e.PreviousPage?.GetType()}' (GettingStartedPageCompleted = {GettingStartedPageCompleted})");
             if (GettingStartedPageCompleted)
                 return; // This should never happen, but it will on Windows until https://github.com/dotnet/maui/issues/39859 is fixed
-            if (App.Settings.FirstUse) // Make testing easier
-            {
-                // This is the first use of the app, so we show the help page and then rely on PreventPrematureNavigation to redirect the return to the splash page
-                DebugMsg("In GettingStartedPage.NavigatedTo, about to invoke getting started Help Page");
-                await App.PushAsync(Routes.HelpPage + $"?page=GettingStarted&returnto={Routes.SplashPage}"); // The "Page" value is case-insensitive, we used mixed case here just to satisfy the spell checker
-            }
-            else
-            {
-                // This is the normal case where we simply jump to the startup code on the Splash page
-                DebugMsg("In GettingStartedPage.NavigatedTo, about to call GotoAsync to \"//SplashPage\"");
-                GettingStartedPageCompleted = true; // Record that the use of this page is over, needed until https://github.com/dotnet/maui/issues/39859 is fixed
-                await App.GoToAsync(Routes.SplashPage);
-            }
-
+                        // This is the normal case where we simply jump to the startup code on the Splash page
+            DebugMsg("In GettingStartedPage.NavigatedTo, about to call GotoAsync to \"//SplashPage\"");
+            GettingStartedPageCompleted = true; // Record that the use of this page is over, needed until https://github.com/dotnet/maui/issues/39859 is fixed
+            await App.GoToAsync(Routes.SplashPage);
             DebugMsg($"Leave GettingStartedPage.NavigatedTo");
         };
     }

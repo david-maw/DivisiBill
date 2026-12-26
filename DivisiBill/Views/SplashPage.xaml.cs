@@ -51,18 +51,7 @@ public partial class SplashPage : ContentPage
             await Task.Delay(50); // Let Navigation settle down or Popup V2 will wait forever
             await InitializeApp();
             RecordMsg("In SplashPage_NavigatedTo, navigating away from Initialization");
-            if (VersionTracking.IsFirstLaunchForCurrentVersion && !VersionTracking.IsFirstLaunchEver)
-            {
-                // This is the first use of this version, so show the release notes
-                DebugMsg($"In SplashPage_NavigatedTo, first use of version {VersionTracking.CurrentVersion}, going to release notes page");
-                await App.GoToAsync(Routes.ReleaseNotesPage);
-            }
-            else
-            {
-                // Otherwise we go to the home page
-                DebugMsg("In SplashPage_NavigatedTo, going to Home Page");
-                await App.GoToHomeAsync();
-            }
+            await App.GoToAsync(Routes.PeopleListPage);
         }
         DebugMsg("Exit SplashPage_NavigatedTo");
     }
