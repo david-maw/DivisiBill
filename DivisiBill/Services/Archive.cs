@@ -658,6 +658,18 @@ public class Archive
                 }
                 await Person.SaveSettingsAsync();
             }
+
+            // XML deserialization does not run Meal.LoadFromStream, so restore the Person references
+            // explicitly after the archived people and aliases have been restored.
+            if (AllMeals is not null)
+            {
+                foreach (Meal meal in AllMeals)
+                {
+                    foreach (PersonCost personCost in meal.Costs)
+                        personCost.SetDinerFromGuid();
+                }
+            }
+
             if (SelectedMealsCount > 0)
             {
                 if (DeleteBeforeRestore)

@@ -70,7 +70,20 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
     private static readonly string PersonPathName = Path.Combine(App.BaseFolderPath, PersonFolderName, PersonFileName);
     public static ObservableCollection<Person> AllPeople { get; set; } = [];
 
-    static Person() => AllPeople.CollectionChanged += AllPeople_CollectionChanged;
+    static Person()
+    {
+        AllPeople.CollectionChanged += AllPeople_CollectionChanged;
+        Meal.CurrentMealChanged += RefreshIsInUseForCurrentMealChanged;
+        RefreshIsInUse();
+    }
+
+    internal static void RefreshIsInUse()
+    {
+        foreach (Person person in AllPeople)
+            person.IsInUse = Meal.CurrentMeal?.Costs.Any(pc => pc.Diner == person) ?? false;
+    }
+
+    private static void RefreshIsInUseForCurrentMealChanged(Meal oldMeal, Meal newMeal) => RefreshIsInUse();
 
     private static void CreateFakePeople()
     {
@@ -645,7 +658,9 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
             }
         }
     }
-    public bool IsInUse => Meal.CurrentMeal?.Costs.Any(pc => pc.Diner == this) ?? false;
+
+    [ObservableProperty]
+    public partial bool IsInUse { get; set; }
 
     /// <summary>
     /// Gets the formatted name of the person, including their nickname if it is set and different from their first name.

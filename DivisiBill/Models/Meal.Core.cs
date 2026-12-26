@@ -966,7 +966,11 @@ public partial class Meal : ObservableObjectPlus
         UpdateAmounts();
     }
 
-    private void Costs_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => MarkAsChanged();
+    private void Costs_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        Person.RefreshIsInUse();
+        MarkAsChanged();
+    }
     #endregion
     #region Data Items
     #region persistent items

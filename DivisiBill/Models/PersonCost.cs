@@ -48,12 +48,12 @@ public partial class PersonCost : ObservableObject
     [NotifyPropertyChangedFor(nameof(Nickname))]
     [XmlIgnore]
     public partial Person? Diner { get; set; }
-    partial void OnDinerChanged(Person? value)
+    partial void OnDinerChanged(Person? oldValue, Person? newValue)
     {
-        if (value is null) // we must be resetting the diner value
-            Nickname = ""; // make sure no old value has been left lying around
-        else
-            PersonGUID = value.PersonGUID;
+        oldValue?.IsInUse = false; // make sure any prior person is no longer marked as in use
+        Nickname = newValue?.ShortName ?? ""; // make sure no old value has been left lying around
+        PersonGUID = newValue?.PersonGUID ?? Guid.Empty;
+        newValue?.IsInUse = true; // make sure any new person is marked as in use
     }
 
     /// <summary>

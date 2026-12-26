@@ -42,7 +42,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
         Person? p = personParam ?? SelectedPerson;
         if (p is not null)
         {
-            if (IsInUse(p))
+            if (p.IsInUse)
             {
                 await Utilities.ShowAppSnackBarAsync($"Failed: {p.ShortName} cannot be deleted.\nThey are sharing the current bill");
                 return;
@@ -119,15 +119,13 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
             await Utilities.DisplayAlertAsync("Error", "Cloud is enabled but currently inaccessible");
     }
 
-    private bool IsInUse(Person p) => Meal.CurrentMeal.Costs.Any(pc => pc.Diner == p);
-
     [RelayCommand]
     private async Task Use(Person personParam)
     {
         Person? p = personParam ?? SelectedPerson;
         if (p is not null)
         {
-            if (IsInUse(p))
+            if (p.IsInUse)
                 await Utilities.ShowAppSnackBarAsync($"Failed: {p.ShortName} is already sharing the current bill");
             else
                 PersonSelected?.Invoke(p, personCost);

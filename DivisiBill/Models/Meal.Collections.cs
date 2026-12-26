@@ -16,7 +16,14 @@ public partial class Meal
 {
     [ObservableProperty]
     public partial ObservableCollection<PersonCost> Costs { get; set; } = [];
-    partial void OnCostsChanged(ObservableCollection<PersonCost> oldValue, ObservableCollection<PersonCost> newValue) => MarkAsChanged();
+
+    partial void OnCostsChanged(ObservableCollection<PersonCost> oldValue, ObservableCollection<PersonCost> newValue)
+    {
+        oldValue.CollectionChanged -= Costs_CollectionChanged;
+        newValue.CollectionChanged += Costs_CollectionChanged;
+        Person.RefreshIsInUse();
+        MarkAsChanged();
+    }
 
     [ObservableProperty]
     public partial ObservableCollection<LineItem> LineItems { get; set; } = [];
