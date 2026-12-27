@@ -180,6 +180,12 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
     }
 
     [RelayCommand]
+    private async Task GoToTotalsAsync()
+    {
+        await App.GoToAsync(Routes.TotalsPage);
+    }
+
+    [RelayCommand]
     private async Task ShowDetails(Person personParam)
     {
         Person? p = personParam ?? SelectedPerson;
