@@ -13,25 +13,25 @@
         <ToolbarItem Text="Download" Command="{Binding GetRemotePeopleListCommand}" Order="Secondary"/>
     </ContentPage.ToolbarItems>
     <ContentPage.Resources>
-        <DataTemplate x:Key="WithSwipe" x:DataType="PeopleListViewModel">
+        <DataTemplate x:Key="WithSwipe" x:DataType="Person">
             <Grid ColumnDefinitions="2*,*,2*">
                 <!--TODO MAUI BUG SwipeView bug means Add and scroll will fail here until https://github.com/dotnet/maui/issues/18530 and 8870 are fixed-->
                 <SwipeView Grid.Column="0" Grid.ColumnSpan="4">
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
                             <SwipeItem BackgroundColor="PaleGreen" IconImageSource="{StaticResource GlyphLoad}"
-                                       CommandParameter="{Binding x:DataType=Person}"
-                                       Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=UseCommand}"/>
+                                       CommandParameter="{Binding}"
+                                       Command="{Binding Source={x:Reference Page}, Path=BindingContext.UseCommand}"/>
                         </SwipeItems>
                     </SwipeView.LeftItems>
                     <SwipeView.RightItems>
                         <SwipeItems Mode="Execute">
                             <SwipeItem BackgroundColor="Red" IconImageSource="{StaticResource GlyphDel}"
-                                       CommandParameter="{Binding x:DataType=Person}"
-                                       Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=DeleteCommand}"/>
+                                       CommandParameter="{Binding}"
+                                       Command="{Binding Source={x:Reference Page}, Path=BindingContext.DeleteCommand}"/>
                         </SwipeItems>
                     </SwipeView.RightItems>
-                    <Grid Grid.ColumnSpan="3" x:DataType="Person" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                         <Label Grid.Row="0" Text="{Binding Path=DisplayName}" FontSize="{StaticResource FontSizeTitle}" LineBreakMode="TailTruncation"/>
                         <Label Grid.Row="1" Text="{Binding Path=Email}" Padding="20,0,0,0"/>
                         <!--#region Icon indicating this person is in use in the current Meal-->
@@ -45,8 +45,8 @@
                             Source="{StaticResource ListGlyphCurrentMeal}">
                             <Image.GestureRecognizers>
                                 <TapGestureRecognizer NumberOfTapsRequired="2"
-                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=GoToTotalsCommand}"
-                                                      CommandParameter="{Binding x:DataType=Person}" />
+                                                      Command="{Binding Source={x:Reference Page}, Path=BindingContext.GoToTotalsCommand}"
+                                                      CommandParameter="{Binding}" />
                             </Image.GestureRecognizers>
                         </Image>
                         <!--#endregion-->
@@ -56,26 +56,26 @@
                 <!--A semi-transparent button covering the left of each item on Windows so there's no need to swipe-->
                 <ImageButton Grid.Column="0" HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="{StaticResource TransparentGreen}"
                              MinimumHeightRequest="10"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=UseCommand}"
-                             CommandParameter="{Binding x:DataType=Person}"
-                             IsVisible="{OnPlatform false,WinUI=true}"/>
+                             Command="{Binding Source={x:Reference Page}, Path=BindingContext.UseCommand}"
+                             CommandParameter="{Binding}"
+                             IsVisible="{OnPlatform false, WinUI=true}"/>
                 <!--A transparent button covering the middle of each item mainly to avoid accidentally triggering a swipe-->
                 <ImageButton Grid.Column="1" HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent" MinimumHeightRequest="10">
                     <ImageButton.GestureRecognizers>
                         <TapGestureRecognizer NumberOfTapsRequired="1"
-                                              Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=SelectPersonCommand}"
-                                              CommandParameter="{Binding x:DataType=Person}" />
+                                              Command="{Binding Source={x:Reference Page}, Path=BindingContext.SelectPersonCommand}"
+                                              CommandParameter="{Binding}" />
                         <TapGestureRecognizer NumberOfTapsRequired="2"
-                                              Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=ShowDetailsCommand}"
-                                              CommandParameter="{Binding x:DataType=Person}" />
+                                              Command="{Binding Source={x:Reference Page}, Path=BindingContext.ShowDetailsCommand}"
+                                              CommandParameter="{Binding}" />
                     </ImageButton.GestureRecognizers>
                 </ImageButton>
                 <!--A semi-transparent button covering the right of the item on Windows so there's no need to swipe-->
                 <ImageButton Grid.Column="2" HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="{StaticResource TransparentRed}"
                              MinimumHeightRequest="10"
-                             Command="{Binding Source={RelativeSource AncestorType={x:Type PeopleListViewModel}}, Path=DeleteCommand}"
-                             CommandParameter="{Binding x:DataType=Person}"
-                             IsVisible="{OnPlatform false,WinUI={Binding IsInUse, Converter={StaticResource Not}, x:DataType=Person}}"/>
+                             Command="{Binding Source={x:Reference Page}, Path=BindingContext.DeleteCommand}"
+                             CommandParameter="{Binding}"
+                             IsVisible="{OnPlatform false, WinUI={Binding IsInUse, Converter={StaticResource Not}, x:DataType=Person}}"/>
             </Grid>
         </DataTemplate>
     </ContentPage.Resources>
