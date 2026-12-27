@@ -1,6 +1,8 @@
 # Version 6.4.7
 
-## TBD
+## Improve Person List Status Icon
+
+The person list icon that shows when a person is included in the current bill is now updated correctly whenever the list of participants changes or the whole bill does. Double tapping on the icon switches to the Totals page.
 
 # Version 6.4.6
 
