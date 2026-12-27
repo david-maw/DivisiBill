@@ -33,22 +33,16 @@
                     </SwipeView.RightItems>
                     <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                         <Label Grid.Row="0" Text="{Binding Path=DisplayName}" FontSize="{StaticResource FontSizeTitle}" LineBreakMode="TailTruncation"/>
-                        <Label Grid.Row="1" Text="{Binding Path=Email}" Padding="20,0,0,0"/>
+                        <Label Grid.Row="1" Text="{Binding Path=Email}" IsVisible="{Binding Email,Converter={StaticResource IsStringNotNullOrWhiteSpace}}" Padding="20,0,0,0"/>
                         <!--#region Icon indicating this person is in use in the current Meal-->
                         <Image
-                            Grid.Column="1"
+                            Grid.Column="1" Grid.RowSpan="2"
                             IsVisible="{Binding IsInUse}"
                             HorizontalOptions="End"
                             VerticalOptions="Center"
                             WidthRequest="25"
                             Margin="5,0"
-                            Source="{StaticResource ListGlyphCurrentMeal}">
-                            <Image.GestureRecognizers>
-                                <TapGestureRecognizer NumberOfTapsRequired="2"
-                                                      Command="{Binding Source={x:Reference Page}, Path=BindingContext.GoToTotalsCommand}"
-                                                      CommandParameter="{Binding}" />
-                            </Image.GestureRecognizers>
-                        </Image>
+                            Source="{StaticResource ListGlyphCurrentMeal}"/>
                         <!--#endregion-->
                         <BoxView Grid.ColumnSpan="2" Grid.Row="2" HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"/>
                     </Grid>
@@ -75,7 +69,16 @@
                              MinimumHeightRequest="10"
                              Command="{Binding Source={x:Reference Page}, Path=BindingContext.DeleteCommand}"
                              CommandParameter="{Binding}"
-                             IsVisible="{OnPlatform false, WinUI={Binding IsInUse, Converter={StaticResource Not}, x:DataType=Person}}"/>
+                             IsVisible="{OnPlatform false, WinUI=true}"/>
+                <!--A transparent button covering the extreme right end of each IN USE item to allow a large hit area for double tap-->
+                <ImageButton Grid.Column="2" IsVisible="{Binding IsInUse}" HorizontalOptions="End" VerticalOptions="Fill" 
+                             BackgroundColor="Transparent" MinimumHeightRequest="10" MinimumWidthRequest="50">
+                    <ImageButton.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="2"
+                                              Command="{Binding Source={x:Reference Page}, Path=BindingContext.GoToTotalsCommand}"
+                                              CommandParameter="{Binding}" />
+                    </ImageButton.GestureRecognizers>
+                </ImageButton>
             </Grid>
         </DataTemplate>
     </ContentPage.Resources>
@@ -89,7 +92,7 @@
             SelectedItem="{Binding SelectedPerson}"
             ItemTemplate="{StaticResource WithSwipe}"
             SelectableItemBehavior.Enable="{OnPlatform false, WinUI=true}"
-            ItemSizingStrategy="MeasureFirstItem"
+            ItemSizingStrategy="MeasureAllItems"
             ItemsSource="{Binding AllPeople}"/>
         <!--#region Scroll Up/Down-->
         <ScrollButton
