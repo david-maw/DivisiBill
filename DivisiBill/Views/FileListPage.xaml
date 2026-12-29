@@ -38,20 +38,30 @@
                 <SwipeView Grid.Column="0" Grid.ColumnSpan="3">
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem
-                                BackgroundColor="PaleGreen"
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type FileListViewModel}}, Path=UseCommand, x:DataType=FileListViewModel}"
-                                CommandParameter="{Binding}"
-                                IconImageSource="{StaticResource GlyphLoad}" />
+                            <SwipeItemView BackgroundColor="PaleGreen"
+                                           WidthRequest="100"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type FileListViewModel}}, Path=UseCommand, x:DataType=FileListViewModel}"
+                                           CommandParameter="{Binding}">
+                                <Image Source="{StaticResource GlyphLoadBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.LeftItems>
                     <SwipeView.RightItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem
-                                BackgroundColor="Red"
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type FileListViewModel}}, Path=DeleteThisItemCommand, x:DataType=FileListViewModel}"
-                                CommandParameter="{Binding}"
-                                IconImageSource="{StaticResource GlyphDel}" />
+                            <SwipeItemView BackgroundColor="Red"
+                                           WidthRequest="100"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type FileListViewModel}}, Path=DeleteThisItemCommand, x:DataType=FileListViewModel}"
+                                           CommandParameter="{Binding}">
+                                <Image Source="{StaticResource GlyphDelBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.RightItems>
                     <VerticalStackLayout Padding="10,0">

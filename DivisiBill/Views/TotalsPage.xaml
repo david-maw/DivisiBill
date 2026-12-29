@@ -35,16 +35,30 @@
                 <SwipeView Grid.ColumnSpan="3">
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem BackgroundColor="PaleGreen" IconImageSource="{StaticResource GlyphFilterOn}"
-                                       CommandParameter="{Binding}"
-                                       Command="{Binding Source={RelativeSource AncestorType={x:Type MealViewModel}}, Path=FilterItemsCommand, x:DataType=MealViewModel}"/>
+                            <SwipeItemView BackgroundColor="PaleGreen"
+                                           WidthRequest="100"
+                                           CommandParameter="{Binding}"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type MealViewModel}}, Path=FilterItemsCommand, x:DataType=MealViewModel}">
+                                <Image Source="{StaticResource GlyphFilterOnBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.LeftItems>
                     <SwipeView.RightItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem BackgroundColor="Red" IconImageSource="{StaticResource GlyphDel}"
-                                       CommandParameter="{Binding}"
-                                       Command="{Binding Source={RelativeSource AncestorType={x:Type MealViewModel}}, Path=DeleteCostCommand, x:DataType=MealViewModel}"/>
+                            <SwipeItemView BackgroundColor="Red"
+                                           WidthRequest="100"
+                                           CommandParameter="{Binding}"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type MealViewModel}}, Path=DeleteCostCommand, x:DataType=MealViewModel}">
+                                <Image Source="{StaticResource GlyphDelBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.RightItems>
                     <!--#region PersonCost display with Drag gesture on Nickname-->

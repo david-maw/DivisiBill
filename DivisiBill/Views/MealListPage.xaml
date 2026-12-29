@@ -23,20 +23,30 @@
                 <SwipeView>
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem
-                                BackgroundColor="PaleGreen"
-                                Command="{Binding UseMealCommand, Source={RelativeSource AncestorType={x:Type MealListViewModel}}, x:DataType=MealListViewModel}"
-                                CommandParameter="{Binding}"
-                                IconImageSource="{StaticResource GlyphLoad}" />
+                            <SwipeItemView BackgroundColor="PaleGreen"
+                                           WidthRequest="100"
+                                           Command="{Binding UseMealCommand, Source={RelativeSource AncestorType={x:Type MealListViewModel}}, x:DataType=MealListViewModel}"
+                                           CommandParameter="{Binding}">
+                                <Image Source="{StaticResource GlyphLoadBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.LeftItems>
                     <SwipeView.RightItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem
-                                BackgroundColor="Red"
-                                Command="{Binding DeleteMealCommand, Source={RelativeSource AncestorType={x:Type MealListViewModel}}, x:DataType=MealListViewModel}"
-                                CommandParameter="{Binding}"
-                                IconImageSource="{StaticResource GlyphDel}" />
+                            <SwipeItemView BackgroundColor="Red"
+                                           WidthRequest="100"
+                                           Command="{Binding DeleteMealCommand, Source={RelativeSource AncestorType={x:Type MealListViewModel}}, x:DataType=MealListViewModel}"
+                                           CommandParameter="{Binding}">
+                                <Image Source="{StaticResource GlyphDelBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.RightItems>
                     <!--#endregion-->

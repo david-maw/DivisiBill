@@ -47,6 +47,9 @@
             <Color x:Key="SelectedBackGroundColor">#f17b01</Color> <!-- Same color that Android uses by default -->
             <Color x:Key="MediumSpringGreen">#FF00FA9A</Color> <!--Same as corresponding CSS color-->
 
+            <!--Default size for an Icon used in a SwipeItemView. The actual size of the icon will be smaller than this because the icon is centered in a square of this size.-->
+            <x:Double x:Key="SwipeIconSize">24</x:Double>
+
             <!--Icon names from "mdicons" Material Design Icons (https://materialdesignicons.com/), the names of the icons are included in comments for reference.-->
 
             <x:String x:Key="TextArrowDown">&#xF0CDC;</x:String> <!--arrow-down-circle-outline-->
@@ -82,12 +85,14 @@
             <FontImageSource x:Key="GlyphCrop"                  Color="White" Glyph="&#xF019E;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--crop-->
             <FontImageSource x:Key="GlyphDecrement"             Color="White" Glyph="&#xF0377;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--minus-circle-outline-->
             <FontImageSource x:Key="GlyphDel"                   Color="White" Glyph="&#xF0A7A;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--trash-can-->
+            <FontImageSource x:Key="GlyphDelBlack"              Color="Black" Glyph="&#xF0A7A;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--trash-can-->
             <FontImageSource x:Key="GlyphEdit"                  Color="White" Glyph="&#xF1A7D;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--text-box-edit-outline-->
             <FontImageSource x:Key="GlyphExit"                  Color="White" Glyph="&#xF006D;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--backburger-->
             <FontImageSource x:Key="GlyphFile"                  Color="White" Glyph="&#xF0224;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--file-outline-->
             <FontImageSource x:Key="GlyphFileEdit"              Color="White" Glyph="&#xF11E8;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--file-edit-outline-->
             <FontImageSource x:Key="GlyphFilterOff"             Color="White" Glyph="&#xF14F0;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--filter-off-outline-->
             <FontImageSource x:Key="GlyphFilterOn"              Color="White" Glyph="&#xF0233;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--filter-outline-->
+            <FontImageSource x:Key="GlyphFilterOnBlack"         Color="Black" Glyph="&#xF0233;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--filter-outline-->
             <FontImageSource x:Key="GlyphFlashOff"              Color="White" Glyph="&#xF0243;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--flash-off-->
             <FontImageSource x:Key="GlyphFlashOn"               Color="White" Glyph="&#xF0241;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--flash-->
             <FontImageSource x:Key="GlyphFlashlightOff"         Color="White" Glyph="&#xF0245;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--flashlight-off-->
@@ -99,6 +104,7 @@
             <FontImageSource x:Key="GlyphIncrement"             Color="White" Glyph="&#xF0419;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--plus-circle-outline-->
             <FontImageSource x:Key="GlyphList"                  Color="White" Glyph="&#xF0279;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--format-list-bulleted-->
             <FontImageSource x:Key="GlyphLoad"                  Color="White" Glyph="&#xF02FA;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--import-->
+            <FontImageSource x:Key="GlyphLoadBlack"             Color="Black" Glyph="&#xF02FA;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--import-->
             <FontImageSource x:Key="GlyphMail"                  Color="White" Glyph="&#xF01F0;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--email-outline-->
             <FontImageSource x:Key="GlyphMap"                   Color="White" Glyph="&#xF0982;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--map-outline-->
             <FontImageSource x:Key="GlyphNull"                  Color="White" Glyph="&#xF07E2;" FontFamily="mdicons" IconState.AutoGrayOut="True"/> <!--null-->

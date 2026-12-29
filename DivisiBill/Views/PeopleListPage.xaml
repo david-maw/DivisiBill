@@ -4,7 +4,7 @@
     x:Class="DivisiBill.Views.PeopleListPage"
     x:DataType="PeopleListViewModel"
     Title="People List">
-
+    
     <ContentPage.ToolbarItems>
         <ToolbarItem IconImageSource="{StaticResource GlyphLoad}" Command="{Binding UseCommand}" IsEnabled="{Binding SelectedPerson, Converter={StaticResource IsNotNull}}"/>
         <ToolbarItem IconImageSource="{StaticResource GlyphAdd}" Command="{Binding AddCommand}"/>
@@ -19,16 +19,30 @@
                 <SwipeView Grid.Column="0" Grid.ColumnSpan="4">
                     <SwipeView.LeftItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem BackgroundColor="PaleGreen" IconImageSource="{StaticResource GlyphLoad}"
-                                       CommandParameter="{Binding}"
-                                       Command="{Binding Source={x:Reference Page}, Path=BindingContext.UseCommand}"/>
+                            <SwipeItemView BackgroundColor="PaleGreen"
+                                           WidthRequest="100"
+                                           CommandParameter="{Binding}"
+                                           Command="{Binding Source={x:Reference Page}, Path=BindingContext.UseCommand}">
+                                <Image Source="{StaticResource GlyphLoadBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.LeftItems>
                     <SwipeView.RightItems>
                         <SwipeItems Mode="Execute">
-                            <SwipeItem BackgroundColor="Red" IconImageSource="{StaticResource GlyphDel}"
-                                       CommandParameter="{Binding}"
-                                       Command="{Binding Source={x:Reference Page}, Path=BindingContext.DeleteCommand}"/>
+                            <SwipeItemView BackgroundColor="Red"
+                                           WidthRequest="100"
+                                           CommandParameter="{Binding}"
+                                           Command="{Binding Source={x:Reference Page}, Path=BindingContext.DeleteCommand}">
+                                <Image Source="{StaticResource GlyphDelBlack}"
+                                       WidthRequest="{StaticResource SwipeIconSize}"
+                                       HeightRequest="{StaticResource SwipeIconSize}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </SwipeItemView>
                         </SwipeItems>
                     </SwipeView.RightItems>
                     <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
