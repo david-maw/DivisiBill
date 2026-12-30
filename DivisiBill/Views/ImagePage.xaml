@@ -18,6 +18,7 @@
         <ToolbarItem IconImageSource="{StaticResource GlyphOCR}" Command="{Binding OcrCommand}"/>
         <ToolbarItem Text = "Delete"   Command="{Binding DeleteCommand}" Order="Secondary"/>
         <ToolbarItem Text = "Undelete" Command="{Binding UndeleteCommand}" Order="Secondary"/>
+        <ToolbarItem Text = "Restore Original" Command="{Binding RestoreOriginalImageCommand}" Order="Secondary"/>
         <ToolbarItem Text = "Camera"   Command="{Binding TakePictureCommand}" Order="Secondary"/>
         <ToolbarItem Text = "Browse"   Command="{Binding BrowseCommand}" Order="Secondary"/>
     </ContentPage.ToolbarItems>

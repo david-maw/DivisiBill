@@ -31,6 +31,21 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
     /// </summary>
     private bool startWithCamera = false;
 
+    /// <summary>
+    /// Temporary file containing the image that was present when this page was opened.
+    /// </summary>
+    private readonly string originalImageBackupPath = Path.Combine(Meal.TempFolderPath, $"OriginalImage_{Guid.NewGuid():N}.jpg");
+
+    /// <summary>
+    /// Whether <see cref="originalImageBackupPath"/> currently contains a valid original image.
+    /// </summary>
+    private bool hasOriginalImageBackup = false;
+
+    /// <summary>
+    /// Whether the currently displayed image matches the original image captured when this page opened.
+    /// </summary>
+    private bool isShowingOriginalImage = false;
+
     public async Task OnNavigatedTo()
     {
         // Kludge to work around ApplyQueryAttributes being fired too late, this gives it an opportunity to fire, see: https://github.com/dotnet/maui/issues/24241 - which is closed.
@@ -47,6 +62,8 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
     }
     public async Task Load()
     {
+        PrepareOriginalImageBackup();
+
         // Evaluate whether we've been called to show a new image or the existing one (or incorrectly called twice)
         if (replacementImageStream is not null && replacementImageStream.Position < replacementImageStream.Length)
         {
@@ -57,6 +74,8 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
         }
         else
             PreviewImageSource = Meal.CurrentMeal.HasImage ? ImageSource.FromStream(() => File.OpenRead(Meal.CurrentMeal.ImagePath)) : null;
+
+        RefreshOriginalImageState();
         // Track subsequent changes
         Meal.CurrentMeal.Summary.PropertyChanged += CurrentMeal_PropertyChanged;
     }
@@ -82,6 +101,7 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
             Meal.CurrentMeal.DeleteImage();
         imageChanged = false;
         Meal.CurrentMeal.Summary.PropertyChanged -= CurrentMeal_PropertyChanged;
+        ClearOriginalImageBackup();
     }
 
     private void CurrentMeal_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -90,11 +110,13 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
         {
             case "HasDeletedImage":
                 UndeleteCommand.NotifyCanExecuteChanged();
+                RefreshOriginalImageState();
                 OnPropertyChanged(e.PropertyName); break;
             case "HasImage":
                 DeleteCommand.NotifyCanExecuteChanged();
                 OcrCommand.NotifyCanExecuteChanged();
                 RotateRightCommand.NotifyCanExecuteChanged();
+                RefreshOriginalImageState();
                 OnPropertyChanged(e.PropertyName); break;
             default:
                 break;
@@ -194,6 +216,7 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
 
         PreviewImageSource = null;
         browsedPictureName = null;
+        RefreshOriginalImageState();
     }
 
     /// <summary>
@@ -207,7 +230,35 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
             Meal.CurrentMeal.TryUndeleteImage();
             PreviewImageSource = ImageSource.FromStream(() => File.OpenRead(Meal.CurrentMeal.ImagePath));
             browsedPictureName = null;
+            imageChanged = false;
+            RefreshOriginalImageState();
         }
+    }
+
+    private bool CanRestoreOriginalImage()
+        => !isShowingOriginalImage
+            && hasOriginalImageBackup
+            && File.Exists(originalImageBackupPath)
+            && (HasPreviewImage || !Meal.CurrentMeal.HasImage || Meal.CurrentMeal.HasDeletedImage);
+
+    /// <summary>
+    /// Restore the image that was present when the page was opened.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRestoreOriginalImage))]
+    private async Task RestoreOriginalImage()
+    {
+        if (!File.Exists(originalImageBackupPath))
+        {
+            await Utilities.DisplayAlertAsync("Restore", "Could not find the original image to restore.", "OK");
+            return;
+        }
+
+        File.Copy(originalImageBackupPath, Meal.TempImageFilePath, true);
+        ResetImageView();
+        PreviewImageSource = ImageSource.FromStream(() => File.OpenRead(Meal.TempImageFilePath));
+        browsedPictureName = null;
+        imageChanged = true;
+        RefreshOriginalImageState();
     }
 
     /// <summary>
@@ -235,6 +286,7 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
 
             PreviewImageSource = ImageSource.FromStream(() => File.OpenRead(Meal.TempImageFilePath));
             imageChanged = true;
+            RefreshOriginalImageState();
         }
         catch (Exception ex)
         {
@@ -303,6 +355,7 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
     [NotifyCanExecuteChangedFor(nameof(UndeleteCommand))]
     [NotifyCanExecuteChangedFor(nameof(RotateRightCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreOriginalImageCommand))]
     public partial ImageSource? PreviewImageSource { get; set; } = null;
 
     [ObservableProperty]
@@ -314,6 +367,80 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
     public partial double ImageTranslationY { get; set; } = 0;
     #endregion
     #region Image Load and Store
+    private void PrepareOriginalImageBackup()
+    {
+        hasOriginalImageBackup = false;
+        isShowingOriginalImage = false;
+
+        if (File.Exists(originalImageBackupPath))
+            File.Delete(originalImageBackupPath);
+
+        if (Meal.CurrentMeal.HasImage && File.Exists(Meal.CurrentMeal.ImagePath))
+        {
+            Directory.CreateDirectory(Meal.TempFolderPath);
+            File.Copy(Meal.CurrentMeal.ImagePath, originalImageBackupPath, true);
+            hasOriginalImageBackup = true;
+        }
+
+        RestoreOriginalImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ClearOriginalImageBackup()
+    {
+        hasOriginalImageBackup = false;
+        isShowingOriginalImage = false;
+        if (File.Exists(originalImageBackupPath))
+            File.Delete(originalImageBackupPath);
+
+        RestoreOriginalImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RefreshOriginalImageState()
+    {
+        isShowingOriginalImage = false;
+
+        if (hasOriginalImageBackup && File.Exists(originalImageBackupPath))
+        {
+            string? currentImagePath = null;
+            if (imageChanged && File.Exists(Meal.TempImageFilePath))
+                currentImagePath = Meal.TempImageFilePath;
+            else if (!imageChanged && Meal.CurrentMeal.HasImage && File.Exists(Meal.CurrentMeal.ImagePath))
+                currentImagePath = Meal.CurrentMeal.ImagePath;
+
+            if (currentImagePath is not null)
+                isShowingOriginalImage = AreFilesEqual(currentImagePath, originalImageBackupPath);
+        }
+
+        RestoreOriginalImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private static bool AreFilesEqual(string leftPath, string rightPath)
+    {
+        using FileStream left = File.OpenRead(leftPath);
+        using FileStream right = File.OpenRead(rightPath);
+
+        if (left.Length != right.Length)
+            return false;
+
+        byte[] leftBuffer = new byte[81920];
+        byte[] rightBuffer = new byte[81920];
+
+        while (true)
+        {
+            int leftRead = left.Read(leftBuffer, 0, leftBuffer.Length);
+            int rightRead = right.Read(rightBuffer, 0, rightBuffer.Length);
+
+            if (leftRead != rightRead)
+                return false;
+            if (leftRead == 0)
+                return true;
+
+            for (int i = 0; i < leftRead; i++)
+                if (leftBuffer[i] != rightBuffer[i])
+                    return false;
+        }
+    }
+
     /// <summary>
     /// Undo and panning or zooming the user might have done
     /// </summary>
@@ -358,6 +485,7 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
         if (Utilities.IsDebug)
             File.Copy(Meal.TempImageFilePath, Path.Combine(Meal.ImageFolderPath, "LatestImage.jpg"), true);
         imageChanged = true;
+        RefreshOriginalImageState();
         IsBusy = false;
     }
     #endregion

@@ -8,6 +8,10 @@ Pages containing lists (except the list of items) allow you to swipe individual 
 
 You cannot delete or assign the venue  assigned to the current meal, if you try to do so you will receive a message explaining why you may not do what you are attempting.
 
+## Add Restore Original Image Command
+
+The Image page menu now includes a "restore image" command which will restore the image that was in use when the page was opened. The command is only available if the image has been changed.
+
 # Version 6.4.7
 
 ## Improve Person List Status Icon
