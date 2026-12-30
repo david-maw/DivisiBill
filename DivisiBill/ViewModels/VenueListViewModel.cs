@@ -90,10 +90,17 @@ public partial class VenueListViewModel : ObservableObjectPlus, IQueryAttributab
         Venue? v = venueParam ?? CurrentItem;
         if (v is not null)
         {
-            await Meal.CurrentMeal.ChangeVenueAsync(v.Name);
-            if (App.UseLocation)
-                v.SetLocationIfBetter(App.MyLocation);
-            NavigateToHome();
+            if (v.Name.Equals(Meal.CurrentMeal.VenueName, StringComparison.OrdinalIgnoreCase))
+            {
+                await Utilities.ShowAppSnackBarAsync("This venue is already assigned to the current meal");
+            }
+            else
+            {
+                await Meal.CurrentMeal.ChangeVenueAsync(v.Name);
+                if (App.UseLocation)
+                    v.SetLocationIfBetter(App.MyLocation);
+                NavigateToHome();
+            }
         }
     }
 
@@ -243,20 +250,25 @@ public partial class VenueListViewModel : ObservableObjectPlus, IQueryAttributab
         Venue? v = venueParam ?? CurrentItem;
         if (v is not null)
         {
-            CurrentItem = VenueList.Alternate(v);
-            deletedVenues.Push(v);
-            IsAnyDeletedVenue = true;
-            v.Forget();
-            _ = Venue.SaveSettingsAsync();
-            IEnumerable<MealSummary> mealsForVenue = Meal.LocalMealList.Where((ms) => ms.IsLocal && ms.VenueName == v.Name);
-            if (mealsForVenue.Any() && await Utilities.AskAsync("Question", "Do you want to delete local bills for " + v.Name))
+            if (v.Name.Equals(Meal.CurrentMeal.VenueName, StringComparison.OrdinalIgnoreCase))
+                await Utilities.ShowAppSnackBarAsync("This venue may not be deleted as it is assigned to the current meal");
+            else
             {
-                foreach (MealSummary sum in mealsForVenue.OrderBy((ms) => ms.CreationTime))
-                    await sum.DeleteAsync(doLocal: true, doRemote: false);
+                CurrentItem = VenueList.Alternate(v);
+                deletedVenues.Push(v);
+                IsAnyDeletedVenue = true;
+                v.Forget();
+                _ = Venue.SaveSettingsAsync();
+                IEnumerable<MealSummary> mealsForVenue = Meal.LocalMealList.Where((ms) => ms.IsLocal && ms.VenueName == v.Name);
+                if (mealsForVenue.Any() && await Utilities.AskAsync("Question", "Do you want to delete local bills for " + v.Name))
+                {
+                    foreach (MealSummary sum in mealsForVenue.OrderBy((ms) => ms.CreationTime))
+                        await sum.DeleteAsync(doLocal: true, doRemote: false);
+                }
+                await Task.Delay(300); // Let the CollectionView display settle down
+                if (CurrentItem is not null && ScrollItemsTo is not null)
+                    ScrollItemsTo(CurrentItem, ScrollToPosition.Center);
             }
-            await Task.Delay(300); // Let the CollectionView display settle down
-            if (CurrentItem is not null && ScrollItemsTo is not null)
-                ScrollItemsTo(CurrentItem, ScrollToPosition.Center);
         }
     }
     #endregion

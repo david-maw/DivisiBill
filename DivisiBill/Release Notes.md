@@ -1,6 +1,12 @@
 # Version 6.4.8
 
-## TBD
+## Improve Swipe Item Icons
+
+Pages containing lists (except the list of items) allow you to swipe individual items left or right. The icon they show when you do that used to be small and hard to read, it is now larger and in a contrasting color.
+
+## Protect Venue List Entry for Current Meal
+
+You cannot delete or assign the venue  assigned to the current meal, if you try to do so you will receive a message explaining why you may not do what you are attempting.
 
 # Version 6.4.7
 
