@@ -170,12 +170,28 @@ public partial class ImageViewModel : ObservableObjectPlus, IQueryAttributable
     [RelayCommand(CanExecute = nameof(HasPreviewImage))]
     private void Delete()
     {
-        if (Meal.CurrentMeal.HasImage)
+        bool hasTempPreviewImage = imageChanged && File.Exists(Meal.TempImageFilePath);
+
+        if (hasTempPreviewImage)
+        {
+            if (Meal.CurrentMeal.HasImage)
+            {
+                if (Meal.CurrentMeal.Frozen)
+                    Meal.CurrentMeal.MarkAsChanged();
+                Meal.CurrentMeal.DeleteImage();
+            }
+
+            File.Move(Meal.TempImageFilePath, Meal.CurrentMeal.Summary.DeletedImagePath, true);
+            Meal.CurrentMeal.Summary.CheckImageFiles();
+            imageChanged = false;
+        }
+        else if (Meal.CurrentMeal.HasImage)
         {
             if (Meal.CurrentMeal.Frozen)
                 Meal.CurrentMeal.MarkAsChanged();
             Meal.CurrentMeal.DeleteImage();
         }
+
         PreviewImageSource = null;
         browsedPictureName = null;
     }
