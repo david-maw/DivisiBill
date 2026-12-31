@@ -12,6 +12,10 @@ You cannot delete or assign the venue  assigned to the current meal, if you try 
 
 The Image page menu now includes a "restore image" command which will restore the image that was in use when the page was opened. The command is only available if the image has been changed.
 
+## Prevent Trivial Bills From Persisting
+
+A bill must have a non-zero subtotal before we bother saving it automatically because it is too old to continue editing.
+
 # Version 6.4.7
 
 ## Improve Person List Status Icon

@@ -299,7 +299,15 @@ public partial class Meal : ObservableObjectPlus
     #endregion
     #region Save
     private TimeSpan IdleTime => DateTime.Now - LastChangeTime;
-    public bool TooOldToContinue => IdleTime > App.MaximumIdleTime;
+
+    /// <summary>
+    /// Gets whether this meal is too old to continue editing, requiring a new meal if it has non-trivial content.
+    /// </summary>
+    public bool TooOldToContinue => IdleTime > App.MaximumIdleTime && SubTotal > 0;
+
+    /// <summary>
+    /// Gets whether this meal is old enough that the next edit should start a new meal rather than simply updating this one.
+    /// </summary>
     public bool OldEnoughToBeNewFile => IdleTime > App.MinimumIdleTime;
     internal void SaveToApp()
     {

@@ -35,8 +35,8 @@ public partial class App : Application, INotifyPropertyChanged
 #else
     public const string BaseFolderName = "DivisiBill";
 #endif
-    public static readonly TimeSpan MinimumIdleTime = TimeSpan.FromMinutes(90); // A changed bill younger than this is not persisted
-    public static readonly TimeSpan MaximumIdleTime = TimeSpan.FromMinutes(150); // Changed bills untouched for this long are always persisted
+    public static readonly TimeSpan MinimumIdleTime = TimeSpan.FromMinutes(90); // A bill younger than this can be changed, older and it may be persisted and a new bill started
+    public static readonly TimeSpan MaximumIdleTime = TimeSpan.FromMinutes(150); // Changed bills untouched for this long are always persisted if they are non-trivial
     internal static string BaseFolderPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), BaseFolderName);
     // On Android BaseFolderPath is typically /data/user/0/com.autoplus.divisibill/files/DivisiBill, on Windows C:\users\<user>\Documents\DivisiBill
     internal static string AppFolderPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), BaseFolderName);
