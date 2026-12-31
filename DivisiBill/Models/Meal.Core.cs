@@ -322,6 +322,9 @@ public partial class Meal : ObservableObjectPlus
                     LocalMealList.Add(ms);
                 }
             }
+
+            foreach (MealSummary ms in LocalMealList)
+                ms.CheckImageFiles();
         }
         else // There's no folder for meals
             LocalMealList.Clear();
@@ -329,7 +332,8 @@ public partial class Meal : ObservableObjectPlus
     }
 
     /// <summary>
-    /// Add new meals into the existing LocalMealList and store each one locally, used for archive restore
+    /// Add new meals into the existing LocalMealList and store each one locally, used for archive restore, 
+    /// see <see cref="Archive.RestoreXmlAsync"/>.
     /// </summary>
     /// <param name="newMeals">An enumerable list of Meal items</param>
     public static async Task AddLocalMeals(IEnumerable<Meal> newMeals, bool replace)
@@ -400,7 +404,8 @@ public partial class Meal : ObservableObjectPlus
 
     /// <summary>
     /// List of locally resident meals (though it is actually a list of meal summaries each representing a meal) in reverse order of creation
-    /// time (so, newest first). Where a Meal is present both locally and remotely a reference to the same MealSummary is in both this and the remote list. 
+    /// time (so, newest first). Where a Meal is present both locally and remotely a reference to the same MealSummary is in both this and the remote list.
+    /// This list is populated by <see cref="GetLocalMealListAsync"/> and is updated by <see cref="AddLocalMeals(IEnumerable{Meal}, bool)"/>.
     /// </summary>
     public static ObservableCollection<MealSummary> LocalMealList { get; } = [];
 
