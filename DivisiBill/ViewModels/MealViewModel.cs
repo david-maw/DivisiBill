@@ -238,7 +238,7 @@ public partial class MealViewModel : ObservableObjectPlus
         if (pc is null && IsFiltered)
             pc = FilteredSharer;
         await Utilities.ShowPayments(new PaymentsViewModel(SubTotal + Tax - (IsCouponAfterTax ? RawCouponAmount : 0),
-            RoundedAmount, pc?.Nickname, pc is null ? 0 : RoundedAmount - Math.Round(pc.Amount), UnallocatedAmount));
+            RoundedAmount, pc?.Nickname, pc?.Diner?.VenmoId, pc is null ? 0 : RoundedAmount - Math.Round(pc.Amount), UnallocatedAmount));
     }
     [RelayCommand]
     private async Task DisplayPaymentsForLineItem(LineItem? li)

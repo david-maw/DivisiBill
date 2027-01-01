@@ -495,6 +495,7 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
         MiddleName = p.MiddleName;
         LastName = p.LastName;
         Email = p.Email;
+        VenmoId = p.VenmoId;
     }
     #endregion
     #region Utilities
@@ -510,14 +511,16 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
         MiddleName = p.MiddleName;
         LastName = p.LastName;
         Email = p.Email;
+        VenmoId = p.VenmoId;
     }
 
     /// <summary>
-    /// Does this person have the same name and email properties as the current one, this is a stronger test than <see cref="IsSameName"/>.
+    /// Does this person have the same name, email, and Venmo ID properties as the current one,
+    /// this is a stronger test than <see cref="IsSameName"/>.
     /// </summary>
     /// <param name="p">The person object to check against</param>
     /// <returns>true of the Person has identical property values</returns>
-    public bool IsSameIdentityAs(Person p) => IsSameName(p) && SameString(Email, p.Email);
+    public bool IsSameIdentityAs(Person p) => IsSameName(p) && SameString(Email, p.Email) && SameString(VenmoId, p.VenmoId);
     private static bool SameString(string? s1, string? s2) => (string.IsNullOrEmpty(s1) && string.IsNullOrEmpty(s2))
             || string.Equals(s1, s2, StringComparison.CurrentCulture);
 
@@ -542,6 +545,8 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
             complexityScore += 5;
         if (!string.IsNullOrWhiteSpace(Email))
             complexityScore += 10;
+        if (!string.IsNullOrWhiteSpace(VenmoId))
+            complexityScore += 10;
         return complexityScore;
     }
 
@@ -558,7 +563,8 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
                 && StringIncludes(FirstName, p.FirstName)
                 && StringIncludes(MiddleName, p.MiddleName)
                 && StringIncludes(LastName, p.LastName)
-                && StringIncludes(Email, p.Email);
+                && StringIncludes(Email, p.Email)
+                && StringIncludes(VenmoId, p.VenmoId);
 
     /// <summary>
     /// Adds this person to the AllPeople collection in sorted order.
@@ -591,6 +597,7 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
         MiddleName ??= p.MiddleName;
         LastName ??= p.LastName;
         Email ??= p.Email;
+        VenmoId ??= p.VenmoId;
     }
 
     /// <summary>
@@ -747,6 +754,11 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
     [ObservableProperty]
     [DataMember(EmitDefaultValue = false)]
     public partial string? Email { get; set; }
+
+    [ObservableProperty]
+    [DataMember(EmitDefaultValue = false)]
+    public partial string? VenmoId { get; set; }
+
     partial void OnNicknameChanged(string? value)
     {
         string? normalized = value.NullIfWhiteSpace();
@@ -759,6 +771,13 @@ public partial class Person : ObservableObjectPlus, IComparable<Person>
         string? normalized = value.NullIfWhiteSpace();
         if (!string.Equals(value, normalized, StringComparison.Ordinal))
             Email = normalized;
+    }
+
+    partial void OnVenmoIdChanged(string? value)
+    {
+        string? normalized = value.NullIfWhiteSpace();
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+            VenmoId = normalized;
     }
     #endregion
     #endregion

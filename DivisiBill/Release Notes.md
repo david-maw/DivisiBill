@@ -1,6 +1,10 @@
 # Version 6.4.9
 
-## TBD
+## Launch Venmon
+
+When you request a payment breakdown by tapping on a participant on the Totals page there's a new "Launch Venmo" button. Each person record now has a "Venmo ID" field - if you fill this out Venmo will be launched with that person selected so you can send a payment, or a request for one, directly to them, otherwise you must select the correct person in Venmo.
+
+In the venmo user interface the ID is found below the user's picture and name, normally it begins with an "@" sign.
 
 # Version 6.4.8
 

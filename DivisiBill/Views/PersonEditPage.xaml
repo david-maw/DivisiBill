@@ -25,6 +25,8 @@
         <Entry Grid.Column="1" Text="{Binding CurrentPerson.LastName}" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
         <Label Text="NickName" FontAttributes="Bold" Margin="0,15,0,0"/>
         <Entry Grid.Column="1" x:Name="nicknameEntry" Text="{Binding CurrentPerson.Nickname }" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
+        <Label Text="Venmo ID" FontAttributes="Bold" Margin="0,15,0,0"/>
+        <Entry Grid.Column="1" Text="{Binding CurrentPerson.VenmoId}" ReturnType="Next" Completed="OnCompleted" Keyboard="Text"/>
         <Label Text="email" FontAttributes="Bold" Margin="0,15,0,0"/>
         <Entry Grid.Column="1" Text="{Binding CurrentPerson.Email}" ReturnType="Done" Completed="OnCompleted" Keyboard="Email"/>
     </ColumnLayout>
