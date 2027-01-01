@@ -4,6 +4,10 @@
     x:Class="DivisiBill.Views.PeopleListPage"
     x:DataType="PeopleListViewModel"
     Title="People List">
+
+    <ContentPage.BindingContext>
+        <PeopleListViewModel />
+    </ContentPage.BindingContext>
     
     <ContentPage.ToolbarItems>
         <ToolbarItem IconImageSource="{StaticResource GlyphLoad}" Command="{Binding UseCommand}" IsEnabled="{Binding SelectedPerson, Converter={StaticResource IsNotNull}}"/>

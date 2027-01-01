@@ -32,28 +32,28 @@ public partial class TutorialPage : ContentPage
     private void OnAddPeopleChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new PeopleListPage());
+            App.PushAsync(Routes.PeopleListPage);
     }
     private void OnAddVenueChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new VenueListPage());
+            App.PushAsync(Routes.VenueListByNamePage);
     }
     private void OnLineItemsChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new LineItemsPage());
+            App.PushAsync(Routes.LineItemsPage);
     }
 
     private void OnParticipantsChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new TotalsPage());
+            App.PushAsync(Routes.TotalsPage);
     }
     private void OnBillPropertiesChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new PropertiesPage());
+            App.PushAsync(Routes.PropertiesPage);
     }
     private void OnTakePictureChanged(object? sender, CheckedChangedEventArgs e)
     {
@@ -65,7 +65,7 @@ public partial class TutorialPage : ContentPage
     private void OnBuyChanged(object? sender, CheckedChangedEventArgs e)
     {
         if (e.Value)
-            Navigation.PushAsync(new SettingsPage());
+            App.PushAsync(Routes.SettingsPage);
     }
 
     public bool IsNotLicensed => Billing.ScansLeft < 1;

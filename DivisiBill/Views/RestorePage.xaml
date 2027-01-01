@@ -1,6 +1,6 @@
 <ContentPage
     x:Class="DivisiBill.Views.RestorePage"
-    Title="Intent Page"
+    Title="Restore DivisiBill Archive"
     Shell.FlyoutBehavior="Disabled"
     x:DataType="RestoreViewModel">
     <VerticalStackLayout Padding="10,0" Spacing="10" VerticalOptions="Center">

@@ -262,7 +262,7 @@ internal partial class DataManagementViewModel : ObservableObject
 
                 // Uncomment these lines to more easily test the stream handling page
                 // App.Current.IntentQueue.Enqueue(new Services.StreamRequest(File.OpenRead(result.FullPath), result.ContentType));
-                // await Shell.Current.Navigation.PushModalAsync(new Views.RestorePage());
+                // await App.PushModalAsync(new Views.RestorePage());
 
                 var archiveRes = await Archive.DeserializeAnyAsync(result.FullPath);
                 switch (archiveRes)

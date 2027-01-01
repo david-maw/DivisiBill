@@ -185,7 +185,7 @@ public partial class VenueListViewModel : ObservableObjectPlus, IQueryAttributab
             await fileListViewModel.InitializeAsync();
             if (fileListViewModel.FileListCount > 0)
             {
-                await Shell.Current.Navigation.PushAsync(new Views.FileListPage(fileListViewModel));
+                await App.PushAsync(Routes.FileListPage, "FileListViewModel", fileListViewModel);
                 RemoteItemInfo? result = await fileListViewModel.SelectionCompleted.Task;
                 if (result is not null)
                 {

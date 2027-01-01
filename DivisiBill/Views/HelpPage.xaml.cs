@@ -116,7 +116,7 @@ public partial class HelpPage : ContentPage, IQueryAttributable
     private async void ReturnToApp()
     {
         if (string.IsNullOrEmpty(ReturnTo))
-            await Shell.Current.Navigation.PopAsync();
+            await App.PopAsync();
         else
             await App.GoToAsync(ReturnTo);
     }

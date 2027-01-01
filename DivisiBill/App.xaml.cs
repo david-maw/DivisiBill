@@ -166,7 +166,7 @@ public partial class App : Application, INotifyPropertyChanged
             if (!IsIntentLaunch)
             {   // The app is already running so we have infrastructure enough to just push a modal page here
                 Utilities.DebugMsg("App is already running, pushing IntentPage modally");
-                await Shell.Current.Navigation.PushModalAsync(new Views.RestorePage());
+                await PushAsync(Routes.RestorePage);
             }
             else // Do the minimum required initialization
             {
@@ -683,6 +683,14 @@ public partial class App : Application, INotifyPropertyChanged
         : Task.CompletedTask;
 
     /// <summary>
+    /// Asynchronously removes the most recent page from the navigation stack. Basically undoes PushAsync.
+    /// If there is no active Shell navigation, which there always should be if the app is running normally, the task completes immediately.
+    /// </summary>
+    /// <returns>A task that completes after the page is popped, or immediately when no active Shell navigation exists.</returns>
+    public static Task PopAsync() => Shell.Current is not null ? Shell.Current.Navigation.PopAsync() : Task.CompletedTask;
+
+
+    /// <summary>
     /// Shell navigation passing an absolute location and a query string like "x=1&amp;y=2".
     /// The string will be converted to <see cref="ShellNavigationQueryParameters"/> so it is only passed once.
     /// </summary>
@@ -739,7 +747,21 @@ public partial class App : Application, INotifyPropertyChanged
 
         return parameters;
     }
-    public static Task PopAsync() => Shell.Current is not null ? Shell.Current.Navigation.PopAsync() : Task.CompletedTask;
+    public static void RemovePage(Page page)
+    {
+        if (Shell.Current is not null)
+            Shell.Current.Navigation.RemovePage(page);
+    }
+
+    public static void TrimNavigationStackToDepth(int depth = 1)
+    {
+        if (Shell.Current is null)
+            return;
+
+        INavigation nav = Shell.Current.Navigation;
+        for (int i = nav.NavigationStack.Count - 1; i >= depth; i--)
+            nav.RemovePage(nav.NavigationStack[i]);
+    }
 
     public static async Task GoToHomeAsync() => await GoToAsync(isTutorialMode ? Routes.TutorialPage : Routes.LineItemsPage);
 
@@ -747,14 +769,13 @@ public partial class App : Application, INotifyPropertyChanged
     {
         if (Shell.Current is not null)
         {
-            INavigation Nav = Shell.Current.Navigation;
-            if (Nav.NavigationStack.Count > depth)
-                await Nav.PopToRootAsync();
+            INavigation nav = Shell.Current.Navigation;
+            if (nav.NavigationStack.Count > depth)
+                await nav.PopToRootAsync();
             else
             {
                 // Just clear the stack and go to a fixed place
-                while (Nav.NavigationStack.Count > 1)
-                    Nav.RemovePage(Nav.NavigationStack[Nav.NavigationStack.Count - 1]);
+                TrimNavigationStackToDepth();
                 await App.GoToHomeAsync();
             }
         }

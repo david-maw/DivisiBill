@@ -29,8 +29,8 @@ public partial class RestorePage : ContentPage
         }
         else
         {
-            Utilities.DebugMsg("RestorePage.ExitPage: Exiting using PopModalAsync");
-            await Navigation.PopModalAsync();
+            Utilities.DebugMsg("RestorePage.ExitPage: Exiting using PopAsync");
+            await App.PopAsync();
         }
     }
 }

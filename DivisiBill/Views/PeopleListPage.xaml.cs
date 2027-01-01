@@ -1,6 +1,3 @@
-using DivisiBill.Models;
-using DivisiBill.Services;
-
 namespace DivisiBill.Views;
 
 /// <summary>
@@ -9,21 +6,21 @@ namespace DivisiBill.Views;
 /// </summary>
 public partial class PeopleListPage : ContentPage
 {
+    #region Global
     private readonly ViewModels.PeopleListViewModel context;
     private bool isFlyoutBehaviorOverridden;
 
-    public PeopleListPage() : this(null)
-    {
-    }
-    public PeopleListPage(PersonCost? personCost = null)
+    public PeopleListPage()
     {
         InitializeComponent();
-        context = new ViewModels.PeopleListViewModel(SelectPerson, ShowPerson, personCost);
-        BindingContext = context;
+        context = BindingContext is ViewModels.PeopleListViewModel vm
+            ? vm
+            : throw new InvalidOperationException("PeopleListPage must have a PeopleListViewModel as its BindingContext");
         context.ScrollItemsTo = ScrollItemsTo;
     }
     ~PeopleListPage() { context.ScrollItemsTo = null; }
-
+    #endregion
+    #region Navigation Events
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
@@ -45,44 +42,9 @@ public partial class PeopleListPage : ContentPage
             Shell.Current.ClearValue(Shell.FlyoutBehaviorProperty); // so undo the fact we set it explicitly
             isFlyoutBehaviorOverridden = false;
         }
-    }
-
-    public delegate void SelectPersonDelegate(Person person, PersonCost? personCost);
-    public event SelectPersonDelegate? OnPersonSelected;
-
-    /// <summary>
-    /// Add the selected Person to the current Meal.
-    /// If we were called passing an OnPersonSelected function then pop the navigation stack to return to the caller. 
-    /// Assumes the Person is not already a participant in the bill.
-    /// </summary>
-    /// <param name="p">The person to select</param>
-    /// <param name="pc">The PersonCost item being replaced (if any)</param>
-    private async void SelectPerson(Person p, PersonCost? pc)
-    {
-        if (OnPersonSelected is not null)
-        {
-            // the caller wants to handle selection so let them do so
-            OnPersonSelected(p, pc);
-            await Navigation.PopAsync();
-        }
-        else
-        {
-            // We were not called from the Totals page, so just add the person at the end
-            if (Meal.CurrentMeal.Costs.Count >= LineItem.maxSharers)
-                await Utilities.ShowAppSnackBarAsync($"Failed: bill already has {LineItem.maxSharers} sharers");
-            else
-            {
-                Meal.CurrentMeal.CostListAdd(p);
-                await Utilities.ShowAppSnackBarAsync($"{p.ShortName} added as a sharer of the current bill");
-            }
-        }
-    }
-    private async void ShowPerson(Person p) => await App.PushAsync(Routes.PersonEditPage, "TargetPerson", p);
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
         context.ForgetDeletedPeople();
     }
+    #endregion
     #region Collection Scrolling
     private void ScrollItemsTo(int index, bool toEnd) // Passed in to viewModel
         => CurrentCollectionView.ScrollTo(index, position: toEnd ? ScrollToPosition.End : ScrollToPosition.Start);

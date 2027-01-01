@@ -179,7 +179,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
             if (Math.Abs(diff) <= 0.02M)
                 Meal.CurrentMeal.TaxDelta = diff;
         }
-        Shell.Current.Navigation.RemovePage(this);
+        App.RemovePage(this);
         await App.GoToHomeAsync();
     }
     private void OnAddItemList(object? sender, EventArgs e) => UpdateCurrentMeal(clearItems: false);

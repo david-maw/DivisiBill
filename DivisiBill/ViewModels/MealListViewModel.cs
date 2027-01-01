@@ -388,10 +388,7 @@ public partial class MealListViewModel : ObservableObjectPlus, IQueryAttributabl
     private async Task UseMeal(MealSummary ms)
     {
         // Clear out the navigation stack in case we were pushed here so the user never navigates back to a pushed page
-        var nav = Shell.Current.Navigation;
-
-        for (int i = nav.NavigationStack.Count - 1; i > 0; i--)
-            nav.RemovePage(nav.NavigationStack[i]);
+        App.TrimNavigationStackToDepth();
         if (ms.IsForCurrentMeal)
             await Utilities.ShowAppSnackBarAsync("The assignment is unnecessary, this is already the current bill");
         else

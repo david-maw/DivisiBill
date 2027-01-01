@@ -9,22 +9,30 @@ using DivisiBill.Platforms.Android;
 
 namespace DivisiBill.ViewModels;
 
-internal partial class PeopleListViewModel : Services.ObservableObjectPlus
+internal partial class PeopleListViewModel : Services.ObservableObjectPlus, IQueryAttributable
 {
-    #region Globals and constructors
-    public delegate void SelectPersonDelegate(Person person, PersonCost? personCost);
+    #region Query Parameters
+    public const string HandlePersonSelectionParameterName = nameof(HandlePersonSelection);
+    public const string PersonCostParameterName = nameof(PersonCost);
 
-    private readonly SelectPersonDelegate PersonSelected = (_, _) => { };
-    private readonly Action<Person> ShowPerson = _ => { };
-    private readonly PersonCost? personCost;
-    public PeopleListViewModel()
+    /// <summary>
+    /// Gets or sets a value indicating whether person selection for a participant is handled.
+    /// In other words are we here because a Person is going to be added to the current bill or is this
+    /// just a list of people to view and edit.
+    /// </summary>
+    private bool HandlePersonSelection { get; set; }
+    private PersonCost? PersonCost { get; set; }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-    }
-    public PeopleListViewModel(SelectPersonDelegate PersonSelectedParameter, Action<Person> ShowPersonParameter, PersonCost? personCostParameter = null) : this()
-    {
-        PersonSelected = PersonSelectedParameter;
-        ShowPerson = ShowPersonParameter;
-        personCost = personCostParameter;
+        HandlePersonSelection = query.TryGetValue(HandlePersonSelectionParameterName, out object? handlePersonSelectionValue)
+            && handlePersonSelectionValue is bool enabled
+            && enabled;
+
+        PersonCost = query.TryGetValue(PersonCostParameterName, out object? personCostValue)
+            && personCostValue is PersonCost personCost
+                ? personCost
+                : null;
     }
     #endregion
     #region People Manipulation
@@ -101,7 +109,7 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
             await fileListViewModel.InitializeAsync();
             if (fileListViewModel.FileListCount > 0)
             {
-                await Shell.Current.Navigation.PushAsync(new Views.FileListPage(fileListViewModel));
+                await App.PushAsync(Routes.FileListPage, "FileListViewModel", fileListViewModel);
                 RemoteItemInfo? result = await fileListViewModel.SelectionCompleted.Task;
                 if (result is not null)
                 {
@@ -128,7 +136,34 @@ internal partial class PeopleListViewModel : Services.ObservableObjectPlus
             if (p.IsInUse)
                 await Utilities.ShowAppSnackBarAsync($"Failed: {p.ShortName} is already sharing the current bill");
             else
-                PersonSelected?.Invoke(p, personCost);
+                await SelectPersonForUseAsync(p);
+        }
+    }
+
+    private async Task SelectPersonForUseAsync(Person selectedPerson)
+    {
+        if (HandlePersonSelection)
+        {
+            if (PersonCost is null)
+            {
+                PersonCost = Meal.CurrentMeal.CostListAdd(selectedPerson);
+                if (PersonCost is null) // Should not happen because we already checked the prerequisites
+                {
+                    await Utilities.ShowAppSnackBarAsync($"{selectedPerson.ShortName} cannot be added, the app is broken");
+                }
+            }
+            else
+                PersonCost.Diner = selectedPerson;
+            await App.PopAsync();
+            return;
+        }
+
+        if (Meal.CurrentMeal.Costs.Count >= LineItem.maxSharers)
+            await Utilities.ShowAppSnackBarAsync($"Failed: bill already has {LineItem.maxSharers} sharers");
+        else
+        {
+            Meal.CurrentMeal.CostListAdd(selectedPerson);
+            await Utilities.ShowAppSnackBarAsync($"{selectedPerson.ShortName} added as a sharer of the current bill");
         }
     }
 

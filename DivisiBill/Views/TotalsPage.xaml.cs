@@ -45,23 +45,13 @@ public partial class TotalsPage : ContentPage
 
         if (pc is not null)
         {
-            PeopleListPage v = new(pc);
-            v.OnPersonSelected += HandlePersonSelected;
-            await Navigation.PushAsync(v);
+            ShellNavigationQueryParameters navigationParameters = new()
+            {
+                { PeopleListViewModel.HandlePersonSelectionParameterName, true },
+                { PeopleListViewModel.PersonCostParameterName, pc }
+            };
+            await App.PushAsync(Routes.PeopleListPage, navigationParameters);
         }
-    }
-    private void HandlePersonSelected(Person selectedPerson, PersonCost? pc)
-    {
-        if (pc is null)
-        {
-            pc = viewModel.CostListAdd(selectedPerson);
-            if (pc is null)
-                DisplayAlertAsync("Error", "This person cannot be added (probably because they are already in use)", "OK");
-        }
-        else
-            pc.Diner = selectedPerson;
-        if (pc is not null)
-            CostsListView.ScrollTo(pc);
     }
     public async void OnAddItem(object? sender, EventArgs e)
     {
@@ -70,9 +60,11 @@ public partial class TotalsPage : ContentPage
             await Utilities.DisplayAlertAsync("Error", $"Sorry, you may not add more than {LineItem.maxSharers} participants");
             return;
         }
-        PeopleListPage v = new();
-        v.OnPersonSelected += HandlePersonSelected;
-        await Navigation.PushAsync(v);
+        ShellNavigationQueryParameters navigationParameters = new()
+        {
+            { PeopleListViewModel.HandlePersonSelectionParameterName, true }
+        };
+        await App.PushAsync(Routes.PeopleListPage, navigationParameters);
     }
 
     private void OnPersonDrop(object? _, DropEventArgs e)

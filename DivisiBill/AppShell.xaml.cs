@@ -10,14 +10,20 @@ public partial class AppShell : Shell
         InitializeComponent();
         // These are in alphabetic order
         Routing.RegisterRoute(Routes.CameraPage, typeof(CameraPage));
+        Routing.RegisterRoute(Routes.FileListPage, typeof(FileListPage));
         Routing.RegisterRoute(Routes.HelpPage, typeof(HelpPage));
         Routing.RegisterRoute(Routes.ImagePage, typeof(ImagePage)); // For the tutorial page to use
+        Routing.RegisterRoute(Routes.LineItemsPage, typeof(LineItemsPage));
         Routing.RegisterRoute(Routes.MapPage, typeof(MapPage));
         Routing.RegisterRoute(Routes.MealSummaryPage, typeof(MealSummaryPage));
         Routing.RegisterRoute(Routes.MealListPage, typeof(MealListPage));
         Routing.RegisterRoute(Routes.PersonEditPage, typeof(PersonEditPage));
+        Routing.RegisterRoute(Routes.PeopleListPage, typeof(PeopleListPage));
         Routing.RegisterRoute(Routes.PropertiesPage, typeof(PropertiesPage));
+        Routing.RegisterRoute(Routes.RestorePage, typeof(RestorePage));
         Routing.RegisterRoute(Routes.ScanPage, typeof(ScanPage));
+        Routing.RegisterRoute(Routes.SettingsPage, typeof(SettingsPage));
+        Routing.RegisterRoute(Routes.TotalsPage, typeof(TotalsPage));
         Routing.RegisterRoute(Routes.VenueEditPage, typeof(VenueEditPage));
         Routing.RegisterRoute(Routes.VenueListByNamePage, typeof(VenueListByNamePage));
         Routing.RegisterRoute(Routes.LicensesPage, typeof(LicensesPage));
